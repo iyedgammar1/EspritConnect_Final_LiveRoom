@@ -80,6 +80,22 @@
         </div>
       </div>
 
+      <div class="live-entry-card" *ngIf="canShowLiveRoom && evenement">
+        <div class="live-entry-icon">
+          <span class="live-entry-pulse"></span>
+          <i class="bi bi-broadcast-pin"></i>
+        </div>
+        <div class="live-entry-copy">
+          <span>Event Live Room</span>
+          <h3>Live visible par tout le monde</h3>
+          <p>La salle live s'ouvre dans une fenetre dediee avec camera, chat et reactions.</p>
+        </div>
+        <a [routerLink]="['/events', evenement.idEvenement, 'live']" class="btn-live-entry">
+          <i class="bi bi-box-arrow-up-right"></i>
+          {{ liveCanHost ? 'Ouvrir le live' : 'Entrer au live' }}
+        </a>
+      </div>
+
       <!-- RSVP Form -->
       <div class="rsvp-block" *ngIf="showRsvpForm">
         <h3>S'inscrire à cet événement</h3>

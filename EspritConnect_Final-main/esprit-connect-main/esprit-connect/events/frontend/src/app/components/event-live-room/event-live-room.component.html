@@ -1,0 +1,149 @@
+<main class="live-page">
+  <div class="loading-state" *ngIf="loading">
+    <div class="spinner"></div>
+    <p>Chargement du live...</p>
+  </div>
+
+  <section class="live-shell" *ngIf="!loading">
+    <header class="live-topbar">
+      <button type="button" class="icon-action" (click)="backToEvent()" title="Retour evenement">
+        <i class="bi bi-arrow-left"></i>
+      </button>
+      <div class="event-heading">
+        <span class="live-chip" [class.on]="isLive">
+          <i class="bi bi-broadcast-pin"></i>
+          {{ isLive ? 'LIVE' : 'EVENT LIVE' }}
+        </span>
+        <h1>{{ evenement?.name || 'Live evenement' }}</h1>
+        <p *ngIf="isLive">Anime par {{ hostName }}</p>
+        <p *ngIf="!isLive">La salle live sera disponible le jour de l evenement.</p>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="btn-primary" *ngIf="canStartLive" (click)="startLive()" [disabled]="connecting">
+          <i class="bi bi-broadcast"></i>
+          {{ connecting ? 'Connexion...' : 'Lancer le live' }}
+        </button>
+        <button type="button" class="btn-primary" *ngIf="canJoinLive" (click)="joinLive(canHost)" [disabled]="connecting">
+          <i class="bi bi-play-circle"></i>
+          {{ connecting ? 'Connexion...' : 'Entrer' }}
+        </button>
+        <button type="button" class="btn-ghost" *ngIf="joined" (click)="leaveLive()">
+          <i class="bi bi-box-arrow-right"></i>
+          Quitter
+        </button>
+        <button type="button" class="btn-dark" *ngIf="joined && isHostSession" (click)="endLive()">
+          <i class="bi bi-stop-circle"></i>
+          Terminer
+        </button>
+      </div>
+    </header>
+
+    <div class="live-alert error" *ngIf="liveError">
+      <i class="bi bi-exclamation-triangle"></i>
+      {{ liveError }}
+    </div>
+    <div class="live-alert info" *ngIf="liveInfo">
+      <i class="bi bi-info-circle"></i>
+      {{ liveInfo }}
+    </div>
+
+    <div class="not-live-panel" *ngIf="!joined">
+      <div class="not-live-icon">
+        <i class="bi" [ngClass]="isLive ? 'bi-broadcast-pin' : 'bi-calendar-check'"></i>
+      </div>
+      <div>
+        <h2 *ngIf="isLive">Le live est en cours</h2>
+        <h2 *ngIf="!isLive">Live pas encore ouvert</h2>
+        <p *ngIf="isLive">Tout le monde peut entrer dans cette salle pendant la diffusion.</p>
+        <p *ngIf="!isLive && canHost">Vous pourrez lancer le live ici le jour de l evenement.</p>
+        <p *ngIf="!isLive && !canHost">Revenez quand l organisateur lance la diffusion.</p>
+      </div>
+    </div>
+
+    <div class="live-layout" *ngIf="joined">
+      <section class="video-stage">
+        <div class="video-frame">
+          <video #localVideo *ngIf="isHostSession" autoplay playsinline muted></video>
+          <video #remoteVideo *ngIf="!isHostSession" autoplay playsinline></video>
+
+          <div class="video-empty" *ngIf="isHostSession && !localStream">
+            <i class="bi bi-camera-video-off"></i>
+            <span>Camera non active</span>
+          </div>
+          <div class="video-empty" *ngIf="!isHostSession && !remoteStream">
+            <i class="bi bi-camera-video-off"></i>
+            <span>En attente du flux organisateur</span>
+          </div>
+
+          <div class="live-overlay-top">
+            <span class="live-pill"><span></span> LIVE</span>
+            <span class="viewer-pill"><i class="bi bi-eye"></i> {{ viewerCount }}</span>
+          </div>
+
+          <div class="host-controls" *ngIf="isHostSession">
+            <button type="button" (click)="toggleAudio()" [class.off]="!audioEnabled" [title]="audioEnabled ? 'Couper micro' : 'Activer micro'">
+              <i class="bi" [ngClass]="audioEnabled ? 'bi-mic-fill' : 'bi-mic-mute-fill'"></i>
+            </button>
+            <button type="button" (click)="toggleVideo()" [class.off]="!videoEnabled" [title]="videoEnabled ? 'Couper camera' : 'Activer camera'">
+              <i class="bi" [ngClass]="videoEnabled ? 'bi-camera-video-fill' : 'bi-camera-video-off-fill'"></i>
+            </button>
+            <button type="button" (click)="toggleScreenShare()" [class.active]="screenSharing" title="Partager ecran">
+              <i class="bi bi-display"></i>
+            </button>
+          </div>
+
+          <button type="button" class="love-burst" (click)="sendLove()" title="Love">
+            <i class="bi bi-heart-fill"></i>
+          </button>
+
+          <div class="floating-love" *ngFor="let reaction of floatingReactions; let i = index" [style.bottom.px]="92 + (i * 42)">
+            <i class="bi bi-heart-fill"></i>
+            <span>Love</span>
+          </div>
+        </div>
+      </section>
+
+      <aside class="chat-side">
+        <div class="chat-head">
+          <div>
+            <strong>Chat live</strong>
+            <span>{{ viewerCount }} connecte{{ viewerCount > 1 ? 's' : '' }}</span>
+          </div>
+          <div class="participant-stack">
+            <span *ngFor="let participant of participants.slice(0, 4)" [title]="participant.name" [class.host]="participant.host">
+              {{ participant.name.charAt(0).toUpperCase() }}
+            </span>
+          </div>
+        </div>
+
+        <div class="message-list" #messageList>
+          <article class="message-item" *ngFor="let message of messages">
+            <div class="message-avatar">
+              {{ (message.senderName || message.senderEmail || 'U').charAt(0).toUpperCase() }}
+            </div>
+            <div class="message-bubble">
+              <div class="message-meta">
+                <strong>{{ message.senderName || message.senderEmail || 'Utilisateur' }}</strong>
+                <small>{{ formatTime(message.createdAt) }}</small>
+              </div>
+              <p>{{ message.content }}</p>
+              <div class="message-reacts">
+                <button type="button" *ngFor="let reaction of messageReactionOptions" (click)="reactToMessage(message, reaction.value)" [title]="reaction.label">
+                  <i class="bi" [ngClass]="reaction.icon"></i>
+                  <span *ngIf="reactionCount(message, reaction.value)">{{ reactionCount(message, reaction.value) }}</span>
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <form class="chat-form" (ngSubmit)="sendChat()">
+          <input type="text" name="chatMessage" [(ngModel)]="chatMessage" maxlength="280" placeholder="Ecrire un message" />
+          <button type="submit" [disabled]="!chatMessage.trim()" title="Envoyer">
+            <i class="bi bi-send-fill"></i>
+          </button>
+        </form>
+      </aside>
+    </div>
+  </section>
+</main>

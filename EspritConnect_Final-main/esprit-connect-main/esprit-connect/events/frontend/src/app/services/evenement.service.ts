@@ -1,7 +1,17 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { EventApprovalRequest, EventNotification, Evenement, Inscription, InscriptionDTO } from '../models/evenement.model';
+import {
+  EventApprovalRequest,
+  EventLiveActor,
+  EventLiveMessage,
+  EventLiveQuestion,
+  EventLiveStatus,
+  EventNotification,
+  Evenement,
+  Inscription,
+  InscriptionDTO
+} from '../models/evenement.model';
 
 export interface AiEventRequest {
   name?: string;
@@ -116,6 +126,29 @@ export class EvenementService {
     });
   }
 
+  // ---- Event Live Room ----
+  getLiveStatus(eventId: number, actor: EventLiveActor): Observable<EventLiveStatus> {
+    return this.http.get<EventLiveStatus>(`${this.baseUrl}/evenements/${eventId}/live/status`, {
+      params: this.liveActorParams(actor)
+    });
+  }
+
+  startLive(eventId: number, actor: EventLiveActor): Observable<EventLiveStatus> {
+    return this.http.post<EventLiveStatus>(`${this.baseUrl}/evenements/${eventId}/live/start`, actor);
+  }
+
+  endLive(eventId: number, actor: EventLiveActor): Observable<EventLiveStatus> {
+    return this.http.post<EventLiveStatus>(`${this.baseUrl}/evenements/${eventId}/live/end`, actor);
+  }
+
+  getLiveMessages(eventId: number): Observable<EventLiveMessage[]> {
+    return this.http.get<EventLiveMessage[]>(`${this.baseUrl}/evenements/${eventId}/live/messages`);
+  }
+
+  getLiveQuestions(eventId: number): Observable<EventLiveQuestion[]> {
+    return this.http.get<EventLiveQuestion[]>(`${this.baseUrl}/evenements/${eventId}/live/questions`);
+  }
+
   // ---- AI Event Assistant ----
   generateDescriptionWithAi(dto: AiEventRequest): Observable<AiTextResponse> {
     return this.http.post<AiTextResponse>(`${this.baseUrl}/ai/events/generate-description`, dto);
@@ -161,6 +194,23 @@ export class EvenementService {
     }
     if (email.trim()) {
       params = params.set('email', email.trim());
+    }
+    return params;
+  }
+
+  private liveActorParams(actor: EventLiveActor): HttpParams {
+    let params = new HttpParams();
+    if (actor.userId !== null && actor.userId !== undefined) {
+      params = params.set('userId', actor.userId);
+    }
+    if (actor.email?.trim()) {
+      params = params.set('email', actor.email.trim());
+    }
+    if (actor.fullName?.trim()) {
+      params = params.set('fullName', actor.fullName.trim());
+    }
+    if (actor.role?.trim()) {
+      params = params.set('role', actor.role.trim());
     }
     return params;
   }

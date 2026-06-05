@@ -207,6 +207,14 @@ export class EventDetailComponent implements OnInit {
     return this.nav.isAdmin() || this.isCreator;
   }
 
+  get liveCanHost(): boolean {
+    return this.canManageEvent;
+  }
+
+  get canShowLiveRoom(): boolean {
+    return this.evenement?.approvalStatus === 'APPROVED' || !this.evenement?.approvalStatus;
+  }
+
   get isCreator(): boolean {
     if (!this.evenement) return false;
     const userId = this.nav.userId();

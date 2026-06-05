@@ -120,6 +120,26 @@ public class EventNotificationService {
         ));
     }
 
+    public void notifyParticipantsLiveStarted(Evenement event, List<Inscription> participants) {
+        if (event == null || participants == null || participants.isEmpty()) {
+            return;
+        }
+
+        List<EventNotification> notifications = participants.stream()
+                .filter(this::hasParticipantRecipient)
+                .map(participant -> buildNotification(
+                        participant.getParticipantUserId(),
+                        participant.getEmailParticipant(),
+                        "Live demarre",
+                        "Le live de l'evenement \"%s\" vient de commencer.".formatted(event.getName()),
+                        EventNotificationType.EVENT_LIVE_STARTED,
+                        event.getIdEvenement()
+                ))
+                .toList();
+
+        notificationRepo.saveAll(notifications);
+    }
+
     @Transactional
     public List<EventNotification> findForRecipient(Long userId, String email) {
         cleanupStaleSubmissionNotifications();

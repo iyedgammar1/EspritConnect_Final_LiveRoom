@@ -35,6 +35,7 @@ export interface EventNotification {
     | 'PARTICIPATION_REQUESTED'
     | 'PARTICIPATION_APPROVED'
     | 'PARTICIPATION_REJECTED'
+    | 'EVENT_LIVE_STARTED'
     | string;
   eventId?: number | null;
   readNotification: boolean;
@@ -67,4 +68,56 @@ export interface InscriptionDTO {
   evenementId: number;
   participantUserId?: number | null;
   participantFullName?: string;
+}
+
+export interface EventLiveActor {
+  userId?: number | null;
+  email?: string;
+  fullName?: string;
+  role?: string;
+}
+
+export interface EventLiveStatus {
+  sessionId?: number | null;
+  eventId: number;
+  status: 'SCHEDULED' | 'LIVE' | 'ENDED' | string;
+  liveDay: boolean;
+  canStart: boolean;
+  canJoin: boolean;
+  hostFullName?: string;
+  startedAt?: string;
+  endedAt?: string;
+  message?: string;
+}
+
+export interface EventLiveMessage {
+  id?: number;
+  senderUserId?: number | null;
+  senderEmail?: string;
+  senderName?: string;
+  senderRole?: string;
+  type?: string;
+  content: string;
+  createdAt?: string;
+}
+
+export interface EventLiveQuestion {
+  id?: number;
+  askerUserId?: number | null;
+  askerEmail?: string;
+  askerName?: string;
+  content: string;
+  votes: number;
+  answered?: boolean;
+  createdAt?: string;
+}
+
+export interface EventLiveReaction {
+  id?: number;
+  messageId?: number | null;
+  senderUserId?: number | null;
+  senderEmail?: string;
+  senderName?: string;
+  reaction: string;
+  createdAt?: string;
 }
