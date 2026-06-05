@@ -1,0 +1,113 @@
+@if (showWidget()) {
+  <div class="chat-widget">
+    <!-- Panneau ouvert -->
+    @if (open()) {
+      <div class="chat-panel">
+        <header class="chat-header">
+          <div class="chat-brand">
+            <div class="brand-avatar"><i class="bi bi-robot"></i></div>
+            <div>
+              <strong>Esprit Coach</strong>
+              <span class="status-dot"></span>
+              <small>Coach carrière IA · {{ auth.user()?.role }}</small>
+            </div>
+          </div>
+          <div class="header-actions">
+            @if (hasMessages()) {
+              <button class="icon-btn" (click)="clearHistory()" title="Effacer">
+                <i class="bi bi-trash"></i>
+              </button>
+            }
+            <button class="icon-btn" (click)="toggleOpen()" title="Fermer">
+              <i class="bi bi-dash-lg"></i>
+            </button>
+          </div>
+        </header>
+
+        @if (mockMode() === true) {
+          <div class="mock-banner">
+            <i class="bi bi-info-circle"></i> Mode démo (réponses pré-écrites — configure une clé OpenAI pour la vraie IA)
+          </div>
+        }
+
+        <div class="chat-body" #msgList>
+          @if (!hasMessages()) {
+            <div class="welcome">
+              <i class="bi bi-stars"></i>
+              <h4>Bonjour {{ auth.user()?.displayName }} 👋</h4>
+              <p>Je suis ton coach carrière. Je connais tes skills, tes candidatures et tes favoris. Pose-moi n'importe quoi.</p>
+              <div class="suggestions">
+                @for (s of suggestions(); track s.prompt) {
+                  <button class="suggestion-chip" (click)="send(s.prompt)">
+                    <i class="bi bi-{{ s.icon }}"></i>
+                    <span>{{ s.label }}</span>
+                  </button>
+                }
+              </div>
+            </div>
+          }
+
+          @for (msg of messages(); track msg.timestamp) {
+            <div class="msg" [class]="'msg-' + msg.role">
+              @if (msg.role === 'assistant') {
+                <div class="msg-avatar"><i class="bi bi-robot"></i></div>
+              }
+              <div class="msg-content">
+                @if (msg.role === 'assistant') {
+                  <div class="msg-bubble" [innerHTML]="renderBubble(msg.content)"></div>
+                  @if (extractActions(msg.content).length > 0) {
+                    <div class="msg-actions">
+                      @for (a of extractActions(msg.content); track a.key) {
+                        <button class="action-chip" (click)="goTo(a.route)">
+                          <i class="bi bi-{{ a.icon }}"></i> {{ a.label }}
+                        </button>
+                      }
+                    </div>
+                  }
+                } @else {
+                  <div class="msg-bubble">{{ msg.content }}</div>
+                }
+              </div>
+            </div>
+          }
+
+          @if (sending()) {
+            <div class="msg msg-assistant">
+              <div class="msg-avatar"><i class="bi bi-robot"></i></div>
+              <div class="msg-bubble typing">
+                <span></span><span></span><span></span>
+              </div>
+            </div>
+          }
+        </div>
+
+        <footer class="chat-input">
+          <input #msgInput
+                 type="text"
+                 [ngModel]="input()"
+                 (ngModelChange)="input.set($event)"
+                 (keyup.enter)="send()"
+                 [disabled]="sending()"
+                 placeholder="Pose ta question..." />
+          <button class="btn-send" (click)="send()" [disabled]="!input().trim() || sending()">
+            <i class="bi bi-send-fill"></i>
+          </button>
+        </footer>
+      </div>
+    }
+
+    <!-- Bulle flottante : masquée en mode embedded (bouton géré par le Social) -->
+    @if (!isEmbedded()) {
+    <button class="chat-bubble" [class.open]="open()" (click)="toggleOpen()" title="Coach IA">
+      @if (open()) {
+        <i class="bi bi-chevron-down"></i>
+      } @else {
+        <i class="bi bi-chat-dots-fill"></i>
+        @if (unreadCount() > 0) {
+          <span class="unread">{{ unreadCount() }}</span>
+        }
+      }
+    </button>
+    } <!-- fin @if (!isEmbedded()) -->
+  </div>
+}

@@ -1,0 +1,70 @@
+<div class="page">
+  <div class="header">
+    <h1>Gestion des entreprises</h1>
+    <a routerLink="/admin/companies/new" class="btn-new">
+      <i class="bi bi-plus-lg"></i> Nouvelle entreprise
+    </a>
+  </div>
+
+  <div class="filters">
+    <button [class.active]="filter() === 'all'"      (click)="setFilter('all')">Toutes</button>
+    <button [class.active]="filter() === 'verified'" (click)="setFilter('verified')">Vérifiées</button>
+    <button [class.active]="filter() === 'pending'"  (click)="setFilter('pending')">En attente</button>
+  </div>
+
+  @if (loading()) {
+    <div class="state">Chargement...</div>
+  } @else if (page() && page()!.totalElements > 0) {
+    <div class="table card">
+      <div class="row head">
+        <span>Entreprise</span>
+        <span>Secteur</span>
+        <span>Taille</span>
+        <span>Offres</span>
+        <span>Statut</span>
+        <span class="actions-col">Actions</span>
+      </div>
+
+      @for (c of page()!.content; track c.id) {
+        <div class="row">
+          <span class="company-cell">
+            <strong>{{ c.name }}</strong>
+            @if (c.website) {
+              <a [href]="c.website" target="_blank" class="link">{{ c.website }}</a>
+            }
+          </span>
+          <span>{{ c.sector || '—' }}</span>
+          <span>{{ c.size || '—' }}</span>
+          <span>{{ c.opportunitiesCount }}</span>
+          <span>
+            @if (c.verified) {
+              <span class="badge verified"><i class="bi bi-patch-check-fill"></i> Vérifiée</span>
+            } @else {
+              <span class="badge pending"><i class="bi bi-hourglass"></i> En attente</span>
+            }
+          </span>
+          <span class="actions-cell">
+            @if (!c.verified && auth.hasRole('ADMIN')) {
+              <button class="btn-verify" (click)="verify(c)" title="Valider l'entreprise">
+                <i class="bi bi-check2-circle"></i> Verify
+              </button>
+            }
+            @if (auth.hasRole('ADMIN')) {
+              <button class="btn-delete" (click)="remove(c)" title="Supprimer">
+                <i class="bi bi-trash"></i>
+              </button>
+            }
+            <a [routerLink]="['/admin/companies', c.id, 'edit']" class="btn-edit" title="Modifier">
+              <i class="bi bi-pencil"></i>
+            </a>
+          </span>
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="state empty card">
+      <i class="bi bi-building"></i>
+      <p>Aucune entreprise.</p>
+    </div>
+  }
+</div>

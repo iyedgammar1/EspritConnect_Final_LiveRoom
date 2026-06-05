@@ -1,0 +1,24 @@
+.page { display: flex; flex-direction: column; gap: 16px; }
+
+.header {
+  display: flex; justify-content: space-between; align-items: center;
+  h1 { font-size: 26px; margin: 0; color: #111; }
+}
+
+.btn-new {
+  background: #e3000f; color: #fff; padding: 10px 20px;
+  border-radius: 999px; text-decoration: none; font-weight: 600; font-size: 14px;
+  display: inline-flex; align-items: center; gap: 6px;
+  &:hover { filter: brightness(0.9); }
+}
+
+.card { background: #fff; border-radius: 12px; }
+.list { padding: 0; overflow: hidden; }
+
+.state {
+  text-align: center; padding: 50px 20px; color: #6b7280;
+  &.empty {
+    i { font-size: 42px; display: block; margin-bottom: 10px; opacity: 0.3; color: #e3000f; }
+    a { margin-top: 14px; }
+  }
+}

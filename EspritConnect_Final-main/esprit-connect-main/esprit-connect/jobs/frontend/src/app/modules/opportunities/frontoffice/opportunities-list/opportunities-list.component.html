@@ -1,0 +1,73 @@
+<div class="jobs-page">
+
+  <!-- Colonne centrale : titre + recherche + liste -->
+  <section class="main-col">
+    <div class="card">
+      <h1 class="page-title">Jobs</h1>
+
+      <div class="search-bar">
+        <i class="bi bi-search"></i>
+        <input
+          type="text"
+          [ngModel]="searchText()"
+          (ngModelChange)="searchText.set($event)"
+          (keyup.enter)="onSearchTextChange()"
+          placeholder="Search jobs" />
+      </div>
+
+      @if (page()) {
+        <p class="results-count">
+          Found <strong>{{ page()!.totalElements }}</strong> job opportunities
+        </p>
+      }
+    </div>
+
+    @if (loading()) {
+      <div class="state-card">
+        <div class="spinner"></div>
+        <p>Loading opportunities...</p>
+      </div>
+    } @else if (error()) {
+      <div class="state-card error">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        <p>{{ error() }}</p>
+      </div>
+    } @else if (page() && page()!.content.length > 0) {
+      <div class="list card">
+        @for (opp of page()!.content; track opp.id) {
+          <app-opportunity-card [opportunity]="opp" />
+        }
+      </div>
+    } @else {
+      <div class="state-card">
+        <i class="bi bi-inbox"></i>
+        <p>No opportunities found.</p>
+      </div>
+    }
+  </section>
+
+  <!-- Colonne droite : filtres -->
+  <aside class="filters-col">
+    <app-opportunity-filters (filterChange)="onFilterChange($event)" />
+  </aside>
+
+</div>
+
+<!-- Barre flottante "Comparer" (S-M3) -->
+@if (comparison.count() > 0) {
+  <div class="compare-bar">
+    <div class="compare-bar-inner">
+      <i class="bi bi-table"></i>
+      <span class="compare-text">
+        <strong>{{ comparison.count() }}</strong> offre{{ comparison.count() > 1 ? 's' : '' }} sélectionnée{{ comparison.count() > 1 ? 's' : '' }}
+        @if (comparison.count() < 2) { <span class="hint"> — sélectionne au moins 2 offres pour comparer</span> }
+      </span>
+      <button class="btn-clear-compare" (click)="comparison.clear()" title="Vider">
+        <i class="bi bi-x"></i>
+      </button>
+      <a routerLink="/compare" class="btn-compare-go" [class.disabled]="comparison.count() < 2">
+        Comparer <i class="bi bi-arrow-right"></i>
+      </a>
+    </div>
+  </div>
+}

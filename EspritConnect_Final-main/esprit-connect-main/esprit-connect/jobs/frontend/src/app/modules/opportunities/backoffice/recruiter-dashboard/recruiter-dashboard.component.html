@@ -1,0 +1,150 @@
+<div class="dash-page">
+  <header class="page-header">
+    <h1><i class="bi bi-speedometer2"></i> Dashboard Recruteur</h1>
+    <p class="subtitle">Vue d'ensemble de tes offres + outils IA pour mieux recruter.</p>
+  </header>
+
+  @if (loading()) {
+    <div class="state card">Chargement...</div>
+  } @else if (stats()) {
+    @let s = stats();
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <i class="bi bi-briefcase-fill"></i>
+        <span class="kpi-value">{{ s.totalOpportunities }}</span>
+        <span class="kpi-label">Offres totales</span>
+        <small>{{ s.openOpportunities }} ouvertes</small>
+      </div>
+      <div class="kpi-card">
+        <i class="bi bi-file-earmark-person-fill"></i>
+        <span class="kpi-value">{{ s.totalApplications }}</span>
+        <span class="kpi-label">Candidatures reçues</span>
+        <small>{{ s.avgApplicationsPerOpportunity }} en moyenne / offre</small>
+      </div>
+      <div class="kpi-card">
+        <i class="bi bi-trophy-fill"></i>
+        <span class="kpi-value">{{ s.acceptanceRate }}%</span>
+        <span class="kpi-label">Taux d'acceptation</span>
+        <small>{{ s.byStatus.ACCEPTED }} acceptées</small>
+      </div>
+      <div class="kpi-card">
+        <i class="bi bi-hourglass-split"></i>
+        <span class="kpi-value">{{ s.byStatus.PENDING }}</span>
+        <span class="kpi-label">À traiter</span>
+        <small>{{ s.byStatus.REVIEWING }} en cours</small>
+      </div>
+    </div>
+
+    <!-- Distribution par statut -->
+    <section class="card">
+      <h2>Distribution des candidatures par statut</h2>
+      <div class="status-bars">
+        <div class="status-row">
+          <span class="lbl">PENDING</span>
+          <div class="bar"><div class="fill pending" [style.width.%]="s.totalApplications ? 100 * s.byStatus.PENDING / s.totalApplications : 0"></div></div>
+          <span class="val">{{ s.byStatus.PENDING }}</span>
+        </div>
+        <div class="status-row">
+          <span class="lbl">REVIEWING</span>
+          <div class="bar"><div class="fill reviewing" [style.width.%]="s.totalApplications ? 100 * s.byStatus.REVIEWING / s.totalApplications : 0"></div></div>
+          <span class="val">{{ s.byStatus.REVIEWING }}</span>
+        </div>
+        <div class="status-row">
+          <span class="lbl">ACCEPTED</span>
+          <div class="bar"><div class="fill accepted" [style.width.%]="s.totalApplications ? 100 * s.byStatus.ACCEPTED / s.totalApplications : 0"></div></div>
+          <span class="val">{{ s.byStatus.ACCEPTED }}</span>
+        </div>
+        <div class="status-row">
+          <span class="lbl">REJECTED</span>
+          <div class="bar"><div class="fill rejected" [style.width.%]="s.totalApplications ? 100 * s.byStatus.REJECTED / s.totalApplications : 0"></div></div>
+          <span class="val">{{ s.byStatus.REJECTED }}</span>
+        </div>
+      </div>
+    </section>
+  }
+
+  <!-- Quick access cards -->
+  <section class="quick-access">
+    <a routerLink="/recruiter/talent-pool" class="quick-card">
+      <i class="bi bi-bookmarks-fill"></i>
+      <strong>Talent Pool</strong>
+      <span>Gère tes candidats favoris</span>
+    </a>
+    <a routerLink="/recruiter/templates" class="quick-card">
+      <i class="bi bi-files"></i>
+      <strong>Templates d'offres</strong>
+      <span>Réutilise tes modèles d'offres</span>
+    </a>
+    <a routerLink="/me/jobs-posted" class="quick-card">
+      <i class="bi bi-megaphone-fill"></i>
+      <strong>Mes offres</strong>
+      <span>Vue et gestion de tes annonces</span>
+    </a>
+  </section>
+
+  <!-- R-IA6 Salary benchmark -->
+  <section class="card ai-card">
+    <header class="ai-header">
+      <div>
+        <h2><i class="bi bi-magic"></i> Salary Benchmark IA</h2>
+        <p>Estime la fourchette de salaire pour un poste donné (marché tunisien 2026).</p>
+      </div>
+    </header>
+    <div class="benchmark-form">
+      <input placeholder="Titre du poste"
+             [value]="benchmarkInput().title"
+             (input)="updateInput('title', $any($event.target).value)" />
+      <select [value]="benchmarkInput().contractType"
+              (change)="updateInput('contractType', $any($event.target).value)">
+        <option value="CDI">CDI</option>
+        <option value="CDD">CDD</option>
+        <option value="STAGE">STAGE</option>
+        <option value="ALTERNANCE">ALTERNANCE</option>
+        <option value="FREELANCE">FREELANCE</option>
+      </select>
+      <input placeholder="Localisation"
+             [value]="benchmarkInput().location"
+             (input)="updateInput('location', $any($event.target).value)" />
+      <button (click)="runBenchmark()" [disabled]="benchmarkLoading()" class="btn-ia">
+        @if (benchmarkLoading()) { Calcul... } @else { Estimer }
+      </button>
+    </div>
+
+    @if (benchmark()) {
+      @let b = benchmark();
+      <div class="benchmark-result">
+        <div class="bench-range">
+          <div class="bench-val"><strong>{{ b.minSalary }}</strong><span>min</span></div>
+          <div class="bench-bar">
+            <div class="bench-median" [title]="'Médiane: ' + b.median + ' ' + b.currency"></div>
+          </div>
+          <div class="bench-val"><strong>{{ b.maxSalary }}</strong><span>max</span></div>
+        </div>
+        <div class="bench-median-label">Médiane : <strong>{{ b.median }} {{ b.currency }}</strong></div>
+        <p class="bench-reasoning">{{ b.reasoning }}</p>
+
+        @if (b.factors && b.factors.length > 0) {
+          <div class="bench-factors">
+            <h5><i class="bi bi-list-check"></i> Facteurs pris en compte</h5>
+            <ul>
+              @for (f of b.factors; track f) {
+                <li>{{ f }}</li>
+              }
+            </ul>
+          </div>
+        }
+
+        <div class="bench-footer">
+          @if (b.confidence) {
+            <span class="bench-confidence" [class.is-mock]="b.mockMode">
+              <i class="bi bi-shield-check"></i> {{ b.confidence }}
+            </span>
+          }
+          @if (b.mockMode) {
+            <span class="mock-tag">démo</span>
+          }
+        </div>
+      </div>
+    }
+  </section>
+</div>

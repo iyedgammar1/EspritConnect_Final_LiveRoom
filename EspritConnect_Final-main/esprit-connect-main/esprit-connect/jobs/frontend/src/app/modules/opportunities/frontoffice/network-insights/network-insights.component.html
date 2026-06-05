@@ -1,0 +1,119 @@
+<div class="page">
+  <header class="page-header">
+    <h1><i class="bi bi-graph-up-arrow"></i> Insights réseau alumni</h1>
+    <p class="subtitle">A-IA4 · Analyse IA des opportunités publiées par le réseau alumni.</p>
+    <button class="btn-refresh" (click)="refresh()">
+      <i class="bi bi-arrow-clockwise"></i> Actualiser
+    </button>
+  </header>
+
+  @if (loading()) {
+    <div class="state">⏳ Analyse IA en cours...</div>
+  } @else if (insights()) {
+    @if (insights()!.mockMode) {
+      <div class="mock-banner">
+        <i class="bi bi-cpu"></i> Mode démo (l'IA tourne en mode mock car la clé API n'est pas configurée).
+      </div>
+    }
+
+    <!-- KPIs -->
+    <section class="kpis">
+      <div class="kpi">
+        <span class="value">{{ insights()!.totalOpportunities }}</span>
+        <span class="label">Offres totales</span>
+      </div>
+      <div class="kpi accent">
+        <span class="value">{{ insights()!.averageSalary | number:'1.0-2' }} <small>TND</small></span>
+        <span class="label">Salaire moyen</span>
+      </div>
+      <div class="kpi">
+        <span class="value">{{ insights()!.topRatedCompanies?.length || 0 }}</span>
+        <span class="label">Entreprises notées</span>
+      </div>
+    </section>
+
+    <!-- AI Summary -->
+    @if (insights()!.aiSummary) {
+      <section class="ai-card">
+        <h2><i class="bi bi-cpu-fill"></i> Synthèse IA</h2>
+        <p>{{ insights()!.aiSummary }}</p>
+      </section>
+    }
+
+    <div class="cols">
+      <!-- Top sectors -->
+      <section class="card">
+        <h2><i class="bi bi-building"></i> Top secteurs</h2>
+        @if (insights()!.topSectors?.length > 0) {
+          <ul class="list">
+            @for (s of insights()!.topSectors; track s.name) {
+              <li>
+                <span class="name">{{ s.name }}</span>
+                <span class="count">{{ s.count }} offres</span>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="muted">Aucune donnée.</p>
+        }
+      </section>
+
+      <!-- Top locations -->
+      <section class="card">
+        <h2><i class="bi bi-geo-alt-fill"></i> Top villes</h2>
+        @if (insights()!.topLocations?.length > 0) {
+          <ul class="list">
+            @for (l of insights()!.topLocations; track l.name) {
+              <li>
+                <span class="name">{{ l.name }}</span>
+                <span class="count">{{ l.count }} offres</span>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="muted">Aucune donnée.</p>
+        }
+      </section>
+    </div>
+
+    <!-- By type -->
+    @if (byTypeKeys().length > 0) {
+      <section class="card">
+        <h2><i class="bi bi-bar-chart"></i> Répartition par type</h2>
+        <div class="bars">
+          @for (k of byTypeKeys(); track k) {
+            <div class="bar-row">
+              <span class="bar-label">{{ k }}</span>
+              <div class="bar-container">
+                <div class="bar-fill" [style.width.%]="(insights()!.byType[k] / byTypeMax()) * 100"></div>
+              </div>
+              <span class="bar-value">{{ insights()!.byType[k] }}</span>
+            </div>
+          }
+        </div>
+      </section>
+    }
+
+    <!-- Top rated companies -->
+    @if (insights()!.topRatedCompanies?.length > 0) {
+      <section class="card">
+        <h2><i class="bi bi-star-fill"></i> Entreprises les mieux notées</h2>
+        <div class="rated-list">
+          @for (c of insights()!.topRatedCompanies; track c.companyId) {
+            <div class="rated">
+              <div>
+                <strong>{{ c.name }}</strong>
+                <small>{{ c.reviewCount }} avis</small>
+              </div>
+              <div class="stars">
+                <span class="rating">★ {{ c.averageRating }}</span>
+              </div>
+            </div>
+          }
+        </div>
+      </section>
+    }
+  } @else {
+    <div class="state">Aucune donnée.</div>
+  }
+</div>

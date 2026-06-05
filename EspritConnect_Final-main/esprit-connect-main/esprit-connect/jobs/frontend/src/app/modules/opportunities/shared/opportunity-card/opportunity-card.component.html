@@ -1,0 +1,69 @@
+<article class="opp-card">
+  <button class="btn-compare"
+          [class.active]="comparison.has(opportunity.id)"
+          (click)="toggleCompare($event)"
+          [title]="comparison.has(opportunity.id) ? 'Retirer de la comparaison' : 'Ajouter à la comparaison'">
+    @if (comparison.has(opportunity.id)) {
+      <i class="bi bi-check2"></i>
+    } @else {
+      <i class="bi bi-plus"></i>
+    }
+  </button>
+  <div class="logo">
+    @if (opportunity.companyLogoUrl) {
+      <img [src]="opportunity.companyLogoUrl" [alt]="opportunity.companyName" />
+    } @else {
+      <span class="logo-fallback">{{ initials }}</span>
+    }
+  </div>
+
+  <div class="info">
+    <div class="title-row">
+      <a [routerLink]="['/jobs', opportunity.id]" class="title">{{ opportunity.title }}</a>
+      @if (matchLoading()) {
+        <span class="match-badge match-loading" title="Calcul du match en cours...">
+          <span class="dot-pulse"></span> Match
+        </span>
+      }
+      @if (!matchLoading() && match()) {
+        @let m = match()!;
+        <span class="match-badge" [class]="matchClass(m.score)"
+              [title]="m.summary">
+          <i class="bi bi-bullseye"></i> Match {{ m.score }}%
+        </span>
+      }
+    </div>
+    <div class="company">
+      {{ opportunity.companyName }}
+      @if (opportunity.companyVerified === false) {
+        <span class="badge badge-pending" title="Entreprise en attente de validation par un administrateur">
+          <i class="bi bi-clock-history"></i> Entreprise en attente
+        </span>
+      }
+    </div>
+
+    <div class="meta">
+      <span class="posted">Posted {{ opportunity.postedAt | date:'dd/MM/yyyy' }}</span>
+    </div>
+
+    @if (opportunity.location) {
+      <div class="location">
+        <i class="bi bi-geo-alt-fill"></i>
+        {{ opportunity.location }}
+      </div>
+    }
+
+    <div class="tags">
+      <span class="badge badge-type">{{ opportunity.type }}</span>
+      @if (opportunity.contractType) {
+        <span class="badge badge-contract">{{ opportunity.contractType }}</span>
+      }
+      @if (opportunity.categoryName) {
+        <span class="badge badge-cat">{{ opportunity.categoryName }}</span>
+      }
+      @if (opportunity.salary) {
+        <span class="badge badge-salary">{{ opportunity.salary }} TND</span>
+      }
+    </div>
+  </div>
+</article>

@@ -1,0 +1,101 @@
+<div class="video-call-overlay" *ngIf="state.visible">
+  <section class="join-meeting-window" *ngIf="state.step === 'ready'" role="dialog" aria-modal="true" aria-label="Join meeting">
+    <button type="button" class="meeting-close" aria-label="Fermer la fenetre" (click)="cancelReady()">&times;</button>
+    <div class="join-side">
+      <span class="call-kicker">Appel video</span>
+      <h2>{{ state.remoteName }}</h2>
+      <p class="call-status waiting">{{ state.statusLabel || 'En attente' }}</p>
+      <h3>{{ state.meetingId }}</h3>
+      <p class="join-target">Appel vers {{ state.remoteName }}</p>
+      <button type="button" class="join-meeting-button" (click)="joinCall()">
+        <span class="ec-icon icon-video" aria-hidden="true"></span>
+        Demarrer l'appel
+      </button>
+      <div class="meeting-controls labeled">
+        <button type="button" [class.off]="!state.isMicEnabled" (click)="toggleMic()">
+          <span class="ec-icon icon-mic" aria-hidden="true"></span>
+          <span>{{ state.isMicEnabled ? 'Couper le micro' : 'Activer le micro' }}</span>
+        </button>
+        <button type="button" [class.off]="!state.isCameraEnabled" (click)="toggleCamera()">
+          <span class="ec-icon icon-video" aria-hidden="true"></span>
+          <span>{{ state.isCameraEnabled ? 'Desactiver la camera' : 'Activer la camera' }}</span>
+        </button>
+        <button type="button" class="ghost-danger" [disabled]="!state.isCameraEnabled" (click)="stopVideo()">
+          <span class="ec-icon icon-video" aria-hidden="true"></span>
+          <span>Arreter la video</span>
+        </button>
+      </div>
+      <p class="device-optional">Micro et camera optionnels. Vous pourrez les activer ou les desactiver pendant l'appel.</p>
+      <p class="device-error" *ngIf="state.mediaError">{{ state.mediaError }}</p>
+    </div>
+    <div class="join-preview">
+      <video #previewVideo class="join-preview-video" autoplay muted playsinline></video>
+      <div class="initials-avatar" *ngIf="!state.isCameraEnabled">{{ state.localInitials || state.localName?.slice(0, 2) || 'EC' }}</div>
+      <span class="video-label">Vous</span>
+    </div>
+  </section>
+
+  <section class="active-call-window" *ngIf="state.step === 'ringing' || state.step === 'active'" role="dialog" aria-modal="true" aria-label="Active meeting">
+    <div class="call-top-strip">
+      <strong>{{ state.remoteName }}</strong>
+      <span class="call-status" [class.active]="state.step === 'active'" [class.waiting]="state.step === 'ringing'">{{ state.statusLabel }}</span>
+      <span>{{ timerDisplay }}</span>
+    </div>
+    <div class="call-video-area">
+      <div class="remote-call-surface">
+        <video #remoteVideo class="remote-video" autoplay playsinline></video>
+        <div class="remote-avatar" *ngIf="!state.hasRemoteVideo">{{ state.remoteInitials }}</div>
+        <span class="video-label remote-name">{{ state.remoteName }}</span>
+      </div>
+      <div class="participant-tile self-tile">
+        <video #localVideo class="tile-self-video" autoplay muted playsinline></video>
+        <div class="tile-avatar" *ngIf="!state.isCameraEnabled">{{ state.localInitials || 'EC' }}</div>
+        <span class="tile-muted" *ngIf="!state.isMicEnabled">M</span>
+        <strong>{{ state.localName }}</strong>
+      </div>
+    </div>
+    <p class="device-error active-error" *ngIf="state.mediaError">{{ state.mediaError }}</p>
+    <div class="active-call-controls">
+      <button type="button" [class.off]="!state.isMicEnabled" (click)="toggleMic()">
+        <span class="ec-icon icon-mic" aria-hidden="true"></span>
+        <small>{{ state.isMicEnabled ? 'Couper' : 'Micro' }}</small>
+      </button>
+      <button type="button" [class.off]="!state.isCameraEnabled" (click)="toggleCamera()">
+        <span class="ec-icon icon-video" aria-hidden="true"></span>
+        <small>{{ state.isCameraEnabled ? 'Camera' : 'Activer' }}</small>
+      </button>
+      <button type="button" class="stop-video" [disabled]="!state.isCameraEnabled" (click)="stopVideo()">
+        <span class="ec-icon icon-video" aria-hidden="true"></span>
+        <small>Stop video</small>
+      </button>
+      <button type="button" class="active-hangup" (click)="endCall()">
+        <span class="ec-icon icon-phone" aria-hidden="true"></span>
+        <small>Raccrocher</small>
+      </button>
+    </div>
+  </section>
+
+  <section class="ended-call-window" *ngIf="state.step === 'ended' || state.step === 'declined'" role="dialog" aria-modal="true" aria-label="Statut de l'appel">
+    <button type="button" class="ended-close" aria-label="Fermer" (click)="closeEnded()">&times;</button>
+
+    <div class="ended-icon" [class.declined]="state.step === 'declined'" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path *ngIf="state.step !== 'declined'" d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>
+        <line *ngIf="state.step === 'declined'" x1="23" y1="1" x2="1" y2="23"/>
+        <path *ngIf="state.step === 'declined'" d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55M5 12.55a10.94 10.94 0 0 1 5.17-2.39M10.71 5.05A16 16 0 0 1 22.58 9M1.42 9a15.91 15.91 0 0 1 4.7-2.88M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/>
+      </svg>
+    </div>
+
+    <span class="ended-kicker">Statut de l'appel</span>
+    <h3 class="ended-title">{{ state.step === 'declined' ? 'Appel refusé' : 'Appel terminé' }}</h3>
+
+    <p class="ended-sub" *ngIf="state.step !== 'declined' && state.endedAt">
+      Le {{ state.endedAt | date:"dd/MM/yyyy 'à' HH:mm" }}
+    </p>
+    <p class="ended-sub muted" *ngIf="state.step === 'declined'">
+      Votre correspondant n'a pas répondu à l'appel.
+    </p>
+
+    <button type="button" class="ended-btn" (click)="closeEnded()">Fermer la fenêtre</button>
+  </section>
+</div>

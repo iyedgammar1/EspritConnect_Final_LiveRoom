@@ -1,0 +1,39 @@
+<div class="login-page">
+  <div class="login-card">
+    <header class="brand-header">
+      <img src="logo.png" alt="Esprit Connect" class="brand-logo" />
+      <p class="subtitle">connect</p>
+    </header>
+
+    <h2 class="welcome">Bienvenue</h2>
+    <p class="hint">Choisis ton rôle pour explorer la plateforme</p>
+
+    <div class="user-id">
+      <label>Identifiant utilisateur (mock dev)</label>
+      <input
+        type="number"
+        [ngModel]="userId()"
+        (ngModelChange)="userId.set($event)"
+        min="1" />
+      <small>L'ID 1 existe par défaut dans la base. Crée d'autres users via SQL si besoin.</small>
+    </div>
+
+    <div class="roles-grid">
+      @for (option of roles; track option.role) {
+        <button class="role-card"
+                [style.--accent]="option.color"
+                (click)="loginAs(option.role)">
+          <i class="bi bi-{{ option.icon }}"></i>
+          <span class="role-label">{{ option.label }}</span>
+          <span class="role-desc">{{ option.description }}</span>
+        </button>
+      }
+    </div>
+
+    <p class="dev-note">
+      <i class="bi bi-info-circle"></i>
+      Cette authentification simulée s'appuie sur le <code>DevAuthFilter</code> backend.
+      Sera remplacée par le JWT du Membre 1.
+    </p>
+  </div>
+</div>

@@ -1,0 +1,143 @@
+<div class="workspace">
+
+  <!-- ══════════════════ SIDEBAR ══════════════════ -->
+  <aside class="sidebar">
+
+    <!-- Carte utilisateur -->
+    <div class="ec-card p-3 mb-2" *ngIf="auth.getCurrentUser() as u">
+      <div class="d-flex flex-column align-items-center pb-2 mb-2"
+           style="border-bottom:1px solid var(--card-border)">
+        <div class="ec-avatar ec-avatar-xl mb-2 mt-1"
+             [ngClass]="'av-' + (u.fullName?.charAt(0)?.toLowerCase() || 'u')">
+          {{ u.fullName?.charAt(0) }}
+        </div>
+        <div class="fw-semibold text-center" style="color:var(--text);font-size:0.9rem">
+          {{ u.fullName }}
+        </div>
+        <span style="font-size:0.65rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;
+                     background:#FFF5F5;color:#ED1C24;padding:2px 8px;border-radius:4px;margin-top:4px">
+          {{ u.role }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Navigation principale -->
+    <div class="ec-card p-2 mb-2">
+      <a class="esprit-nav-item" routerLink="/home">
+        <i class="bi bi-house-fill"></i><span>Home</span>
+      </a>
+      <a class="esprit-nav-item" routerLink="/feed">
+        <i class="bi bi-rss-fill"></i><span>Feed</span>
+      </a>
+      <a class="esprit-nav-item" routerLink="/profile">
+        <i class="bi bi-person-circle"></i><span>Mon Profil</span>
+      </a>
+      <a class="esprit-nav-item" routerLink="/my-posts">
+        <i class="bi bi-journal-text"></i><span>Mes Publications</span>
+      </a>
+      <a class="esprit-nav-item" routerLink="/bookmarks">
+        <i class="bi bi-bookmark-fill"></i><span>Favoris</span>
+      </a>
+      <a class="esprit-nav-item" routerLink="/notifications">
+        <i class="bi bi-bell-fill"></i><span>Notifications</span>
+      </a>
+
+      <!-- Mentorat -->
+      <div class="esprit-nav-item" (click)="toggleMenu('mentoring')">
+        <i class="bi bi-mortarboard-fill"></i>
+        <span class="flex-grow-1">Mentorat</span>
+        <i class="bi" [ngClass]="openMenus['mentoring'] ? 'bi-chevron-up' : 'bi-chevron-down'"
+           style="font-size:0.7rem;opacity:0.6"></i>
+      </div>
+      <div *ngIf="openMenus['mentoring']" class="esprit-nav-sub">
+        <a routerLink="/mentoring/find">Trouver un mentor</a>
+        <a routerLink="/mentoring/relationships">Relations de mentorat</a>
+        <a routerLink="/mentoring/settings">Paramètres</a>
+        <a routerLink="/mentoring/mentors">Annuaire des mentors</a>
+      </div>
+
+      <!-- ═══ OFFRES D'EMPLOI (actif) ═══ -->
+      <div class="esprit-nav-item feed-active" (click)="toggleMenu('jobs')">
+        <i class="bi bi-briefcase-fill"></i>
+        <span class="flex-grow-1">Offres d'emploi</span>
+        <i class="bi" [ngClass]="openMenus['jobs'] ? 'bi-chevron-up' : 'bi-chevron-down'"
+           style="font-size:0.7rem;opacity:0.6"></i>
+      </div>
+
+      <div *ngIf="openMenus['jobs']" class="jobs-tree">
+        @for (group of tree(); track group.label) {
+          <div class="jobs-group" (click)="toggleMenu(group.label)">
+            <i class="bi bi-{{ group.icon }}"></i>
+            <span class="flex-grow-1">{{ group.label }}</span>
+            <i class="bi" [ngClass]="openMenus[group.label] ? 'bi-chevron-down' : 'bi-chevron-right'"
+               style="font-size:0.65rem;opacity:0.55"></i>
+          </div>
+          <div *ngIf="openMenus[group.label]" class="jobs-leaves">
+            @for (leaf of group.children; track leaf.label) {
+              <a href="javascript:void(0)"
+                 class="jobs-leaf"
+                 [class.jobs-leaf--active]="activeJobsRoute() === leaf.route"
+                 (click)="goTo(leaf.route)">
+                <i class="bi bi-{{ leaf.icon }}"></i>
+                <span>{{ leaf.label }}</span>
+              </a>
+            }
+          </div>
+        }
+      </div>
+
+      <a class="esprit-nav-item" routerLink="/feed" [queryParams]="{filter:'ARTICLE'}">
+        <i class="bi bi-images"></i><span>Photos</span>
+      </a>
+
+      <!-- Groupes -->
+      <div class="esprit-nav-item" (click)="toggleMenu('groups')">
+        <i class="bi bi-people-fill"></i>
+        <span class="flex-grow-1">Groupes</span>
+        <i class="bi" [ngClass]="openMenus['groups'] ? 'bi-chevron-up' : 'bi-chevron-down'"
+           style="font-size:0.7rem;opacity:0.6"></i>
+      </div>
+      <div *ngIf="openMenus['groups']" class="esprit-nav-sub">
+        <a routerLink="/members">Mes groupes</a>
+        <a routerLink="/search">Découvrir</a>
+      </div>
+
+      <!-- Événements -->
+      <div class="esprit-nav-item" (click)="toggleMenu('events')">
+        <i class="bi bi-calendar-event-fill"></i>
+        <span class="flex-grow-1">Événements</span>
+        <i class="bi" [ngClass]="openMenus['events'] ? 'bi-chevron-up' : 'bi-chevron-down'"
+           style="font-size:0.7rem;opacity:0.6"></i>
+      </div>
+      <div *ngIf="openMenus['events']" class="esprit-nav-sub">
+        <a href="javascript:void(0)" (click)="openEvents('/events')">Event Board</a>
+        <a href="javascript:void(0)" (click)="openEvents('/events/post')">Post an Event</a>
+      </div>
+
+      <a class="esprit-nav-item" href="javascript:void(0)" (click)="openResources()">
+        <i class="bi bi-folder-fill"></i><span>Ressources</span>
+      </a>
+      <a class="esprit-nav-item" routerLink="/home">
+        <i class="bi bi-info-circle-fill"></i><span>Info &amp; Support</span>
+      </a>
+    </div>
+
+  </aside>
+
+  <!-- ══════════════════ IFRAME JOBS (pleine hauteur) ══════════════════ -->
+  <main class="content jobs-content">
+    <iframe
+      #jobsIframe
+      [src]="safeUrl()"
+      class="jobs-iframe"
+      title="Offres d'emploi"
+      allow="camera; microphone"
+    ></iframe>
+  </main>
+
+</div>
+
+<!-- ══ Bouton Coach IA fixé navigateur — juste sous l'Assistant IA Esprit (bottom:80px) ══ -->
+<button class="coach-ia-fab" (click)="toggleCoachIA()" [class.coach-open]="coachOpen()" title="Coach IA · Carrière">
+  <i class="bi bi-robot"></i>
+</button>

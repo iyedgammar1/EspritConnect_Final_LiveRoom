@@ -1,0 +1,25 @@
+.form-page { max-width: 720px; margin: 0 auto; }
+.back { color: #6b7280; text-decoration: none; display: inline-block; margin-bottom: 14px; &:hover { color: #e3000f; } }
+.card { background: #fff; border-radius: 12px; padding: 28px; }
+h1 { font-size: 22px; color: #111; margin: 0 0 22px; }
+.form { display: flex; flex-direction: column; gap: 18px; }
+.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.field {
+  display: flex; flex-direction: column; gap: 6px;
+  label { font-weight: 600; font-size: 13px; color: #374151; }
+  input, select, textarea {
+    border: 1px solid #d1d5db; border-radius: 6px; padding: 10px 12px;
+    font-size: 14px; font-family: inherit; outline: none;
+    &:focus { border-color: #e3000f; }
+  }
+  textarea { resize: vertical; }
+  .err { color: #b91c1c; font-size: 12px; }
+}
+.error-box { background: #fef2f2; color: #b91c1c; padding: 12px 14px; border-radius: 6px; font-size: 14px; }
+.btn-submit {
+  background: #e3000f; color: #fff; border: none;
+  padding: 14px 24px; border-radius: 999px;
+  font-weight: 700; cursor: pointer; align-self: flex-start;
+  &:hover:not(:disabled) { filter: brightness(0.9); }
+  &:disabled { background: #9ca3af; cursor: not-allowed; }
+}

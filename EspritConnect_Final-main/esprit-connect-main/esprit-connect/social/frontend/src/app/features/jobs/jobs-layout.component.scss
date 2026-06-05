@@ -1,0 +1,114 @@
+/* ═══ Layout identique à Mentorat ═══
+   grid-template-columns: 230px + 1fr
+   padding: 16px 14px · gap: 14px · max-width: 1400px
+   ═══════════════════════════════════════════════════ */
+
+.workspace {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  align-items: start;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 16px 14px 0; /* pas de padding-bottom → iframe touche le bas du viewport */
+  gap: 14px;
+  box-sizing: border-box;
+  width: 100%;
+  /* 62px = hauteur exacte du navbar Social → workspace remplit exactement le reste */
+  height: calc(100vh - 62px);
+  overflow: hidden;
+}
+
+/* ── Sidebar : 230px, pas de position:sticky dans overflow:hidden ── */
+.sidebar {
+  width: 230px;
+  overflow-y: auto;
+  max-height: calc(100vh - 80px);
+  /* PAS de position:sticky ici — causerait un décalage top:72px */
+}
+
+/* ── Jobs tree ── */
+.jobs-tree {
+  margin: 2px 0 4px 8px;
+  padding-left: 8px;
+  border-left: 2px dashed #e2e8f0;
+}
+
+.jobs-group {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 10px; cursor: pointer;
+  font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.05em; color: #374151; border-radius: 6px;
+  &:hover { background: rgba(0,0,0,0.04); }
+  i:first-child { font-size: 13px; color: #6b7280; width: 16px; text-align: center; }
+}
+
+.jobs-leaves {
+  margin: 0 0 4px 14px;
+  padding-left: 6px;
+  border-left: 1px solid #e5e7eb;
+  display: flex; flex-direction: column; gap: 1px;
+}
+
+.jobs-leaf {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 10px; border-radius: 6px;
+  text-decoration: none; color: #4b5563;
+  font-size: 0.78rem; cursor: pointer;
+  transition: background 0.12s, color 0.12s;
+  i { font-size: 12px; color: #9ca3af; width: 14px; text-align: center; }
+  &:hover { background: rgba(0,0,0,0.04); color: #111; }
+  &--active {
+    background: linear-gradient(to right, #ffe4e6 0%, transparent 100%);
+    color: #e3000f; font-weight: 600;
+    border-left: 3px solid #e3000f; padding-left: 7px;
+    i { color: #e3000f; }
+  }
+}
+
+/* ── Iframe : remplit exactement jusqu'au bas du viewport ── */
+.content.jobs-content {
+  min-width: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  /* 62px navbar + 16px workspace padding-top = 78px */
+  height: calc(100vh - 78px);
+}
+
+.jobs-iframe {
+  width: 100%;
+  flex: 1;
+  border: none;
+  display: block;
+  background: #f3f4f6;
+}
+
+/* ══ Bouton Coach IA — fixé au navigateur, sous l'Assistant IA Esprit ══ */
+.coach-ia-fab {
+  position: fixed;
+  bottom: 16px;
+  right: 16px;
+  z-index: 1045;  /* entre Social AI fab (1040) et son panel (1050) */
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  background: linear-gradient(135deg, #7c3aed, #e3000f);
+  color: #fff;
+  font-size: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 20px rgba(124, 58, 237, 0.45);
+  transition: transform 0.2s, box-shadow 0.2s;
+
+  &:hover {
+    transform: scale(1.08);
+    box-shadow: 0 8px 28px rgba(124, 58, 237, 0.55);
+  }
+
+  &.coach-open {
+    background: linear-gradient(135deg, #e3000f, #7c3aed);
+  }
+}

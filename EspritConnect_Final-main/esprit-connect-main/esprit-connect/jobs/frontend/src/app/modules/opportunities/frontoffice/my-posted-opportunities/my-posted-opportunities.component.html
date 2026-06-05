@@ -1,0 +1,24 @@
+<div class="page">
+  <div class="header">
+    <h1>Mes offres publiées</h1>
+    <a routerLink="/jobs/new" class="btn-new">
+      <i class="bi bi-plus-lg"></i> Nouvelle offre
+    </a>
+  </div>
+
+  @if (loading()) {
+    <div class="state">Chargement...</div>
+  } @else if (page() && page()!.totalElements > 0) {
+    <div class="list card">
+      @for (opp of page()!.content; track opp.id) {
+        <app-opportunity-card [opportunity]="opp" />
+      }
+    </div>
+  } @else {
+    <div class="state empty card">
+      <i class="bi bi-megaphone"></i>
+      <p>Tu n'as publié aucune offre pour le moment.</p>
+      <a routerLink="/jobs/new" class="btn-new">Publier ma première offre</a>
+    </div>
+  }
+</div>

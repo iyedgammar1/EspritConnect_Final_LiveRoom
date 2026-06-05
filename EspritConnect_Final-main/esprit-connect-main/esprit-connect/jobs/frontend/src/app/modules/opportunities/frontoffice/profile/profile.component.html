@@ -1,0 +1,169 @@
+<div class="profile-page">
+  <header class="page-header">
+    <h1><i class="bi bi-person-badge-fill"></i> Mon profil — Compétences</h1>
+    <p class="subtitle">Renseigne tes skills pour booster les matchs sur les offres et faciliter ta candidature.</p>
+  </header>
+
+  <!-- ====== Upload CV pour extraction IA (S-IA1) ====== -->
+  <section class="card cv-card">
+    <header class="cv-header">
+      <div class="cv-title">
+        <h2><i class="bi bi-magic"></i> Importer mon CV — extraction par IA</h2>
+        <p class="cv-subtitle">Upload ton CV (PDF, max 5 Mo). L'IA va en extraire automatiquement tes compétences et les ajouter à ton profil.</p>
+      </div>
+      <label class="btn-upload" [class.disabled]="cvUploading()">
+        @if (cvUploading()) {
+          <span class="spinner-sm"></span> Analyse en cours...
+        } @else {
+          <i class="bi bi-file-pdf"></i> Choisir un PDF
+        }
+        <input type="file" accept="application/pdf" (change)="onCvSelected($event)" [disabled]="cvUploading()" hidden />
+      </label>
+    </header>
+
+    @if (cvFileName() && !cvResult() && !cvError()) {
+      <div class="cv-progress">
+        <i class="bi bi-file-earmark-text"></i> {{ cvFileName() }} en cours d'analyse...
+      </div>
+    }
+
+    @if (cvError()) {
+      <div class="error-box">
+        <i class="bi bi-exclamation-triangle-fill"></i> {{ cvError() }}
+      </div>
+    }
+
+    @if (cvResult(); as r) {
+      <div class="cv-result" [class.mock]="r.mockMode">
+        @if (r.mockMode) {
+          <p class="mock-warn"><i class="bi bi-info-circle"></i> Mode démo (clé OpenAI absente / quota épuisé) — résultats simulés.</p>
+        }
+        <p class="result-summary">
+          <strong>{{ r.added.length }}</strong> compétence(s) ajoutée(s) automatiquement par l'IA
+          @if (r.skipped.length > 0) {
+            · {{ r.skipped.length }} ignorée(s)
+          }
+        </p>
+        @if (r.added.length > 0) {
+          <ul class="added-list">
+            @for (a of r.added; track a.id) {
+              <li><strong>{{ a.skillName }}</strong> · {{ a.level }} · {{ a.yearsExperience }} an(s)</li>
+            }
+          </ul>
+        }
+        @if (r.skipped.length > 0) {
+          <details class="skipped-details">
+            <summary>Voir les ignorées ({{ r.skipped.length }})</summary>
+            <ul>
+              @for (s of r.skipped; track s) { <li>{{ s }}</li> }
+            </ul>
+          </details>
+        }
+        <button class="btn-close-result" (click)="dismissCvResult()">
+          <i class="bi bi-x"></i> Fermer
+        </button>
+      </div>
+    }
+  </section>
+
+  <!-- ====== Ajout d'une skill ====== -->
+  <section class="card add-card">
+    <h2>Ajouter une compétence</h2>
+    <form [formGroup]="form" (ngSubmit)="add()">
+
+      <div class="grid">
+        <div class="field name-field">
+          <label>Nom de la skill *</label>
+          <input formControlName="skillName" placeholder="Java, Spring Boot, Communication..." autocomplete="off" />
+          @if (suggestions().length > 0) {
+            <ul class="suggestions">
+              @for (s of suggestions(); track s.id) {
+                <li (click)="pickSuggestion(s)">
+                  <strong>{{ s.name }}</strong>
+                  @if (s.category) { <span class="cat">{{ s.category }}</span> }
+                </li>
+              }
+            </ul>
+          }
+        </div>
+
+        <div class="field">
+          <label>Catégorie</label>
+          <select formControlName="category">
+            <option value="">—</option>
+            <option value="language">Language</option>
+            <option value="framework">Framework</option>
+            <option value="tool">Tool</option>
+            <option value="soft">Soft skill</option>
+            <option value="domain">Domain</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Niveau</label>
+          <select formControlName="level">
+            @for (l of levels; track l) {
+              <option [value]="l">{{ l }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Années d'exp.</label>
+          <input type="number" formControlName="yearsExperience" min="0" max="50" />
+        </div>
+      </div>
+
+      @if (error()) {
+        <div class="error-box">{{ error() }}</div>
+      }
+
+      <button type="submit" class="btn-add" [disabled]="form.invalid">
+        <i class="bi bi-plus-lg"></i> Ajouter
+      </button>
+    </form>
+  </section>
+
+  <!-- ====== Liste des skills ====== -->
+  <section class="card list-card">
+    <h2>Mes compétences ({{ skills().length }})</h2>
+
+    @if (loading()) {
+      <div class="state">Chargement...</div>
+    } @else if (skills().length === 0) {
+      <div class="state empty">
+        <i class="bi bi-clipboard"></i>
+        <p>Aucune compétence renseignée. Ajoute-en quelques-unes ci-dessus.</p>
+      </div>
+    } @else {
+      <div class="skills-grid">
+        @for (s of skills(); track s.id) {
+          <article class="skill-chip">
+            <header>
+              <strong>{{ s.skillName }}</strong>
+              @if (s.fromCvExtraction) {
+                <span class="ia-badge" title="Extraite par IA depuis ton CV">
+                  <i class="bi bi-magic"></i> IA
+                </span>
+              }
+            </header>
+            @if (s.skillCategory) {
+              <span class="category">{{ s.skillCategory }}</span>
+            }
+            <div class="controls">
+              <select [value]="s.level" (change)="updateLevel(s, $any($event.target).value)" class="level-select" [class]="levelClass(s.level)">
+                @for (l of levels; track l) {
+                  <option [value]="l">{{ l }}</option>
+                }
+              </select>
+              <span class="years">{{ s.yearsExperience }} an{{ s.yearsExperience > 1 ? 's' : '' }}</span>
+              <button class="btn-remove" (click)="remove(s)" title="Retirer">
+                <i class="bi bi-x"></i>
+              </button>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </section>
+</div>

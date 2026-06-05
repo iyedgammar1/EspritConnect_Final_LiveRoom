@@ -1,0 +1,290 @@
+@if (opportunity(); as opp) {
+
+  <div class="detail-layout">
+
+    <!-- ============ COLONNE CENTRALE ============ -->
+    <div class="main-col">
+      <!-- ===== Header card : logo + titre + meta ===== -->
+      <section class="card header-card">
+        <div class="logo">
+          @if (opp.company.logoUrl) {
+            <img [src]="opp.company.logoUrl" [alt]="opp.company.name" />
+          } @else {
+            <span class="logo-fallback">{{ initials() }}</span>
+          }
+        </div>
+
+        <div class="header-info">
+          <h1 class="title">{{ opp.title }}</h1>
+
+          <div class="meta-grid">
+            <div class="meta-block">
+              <span class="meta-label">Organisation</span>
+              <span class="meta-value">{{ opp.company.name }}</span>
+            </div>
+            <div class="meta-block">
+              <span class="meta-label">Type d'emploi</span>
+              <span class="meta-value">
+                {{ opp.type }}@if (opp.contractType) {<span>, {{ opp.contractType }}</span>}
+              </span>
+            </div>
+            <div class="meta-block">
+              <span class="meta-label">Publié</span>
+              <span class="meta-value">{{ opp.postedAt | date:'dd/MM/yyyy' }}</span>
+            </div>
+            @if (opp.category) {
+              <div class="meta-block">
+                <span class="meta-label">Catégorie</span>
+                <span class="meta-value">{{ opp.category.name }}</span>
+              </div>
+            }
+            @if (opp.salary) {
+              <div class="meta-block">
+                <span class="meta-label">Salaire</span>
+                <span class="meta-value salary">{{ opp.salary }} TND</span>
+              </div>
+            }
+          </div>
+        </div>
+
+        <button class="bookmark-btn" (click)="toggleBookmark()" [title]="opp.bookmarked ? 'Retirer des favoris' : 'Ajouter aux favoris'">
+          <i class="bi" [class.bi-bookmark-fill]="opp.bookmarked" [class.bi-bookmark]="!opp.bookmarked"></i>
+        </button>
+      </section>
+
+      <!-- ===== Map ===== -->
+      @if (mapUrl()) {
+        <section class="card map-card">
+          <iframe
+            [src]="mapUrl()"
+            width="100%"
+            height="320"
+            style="border:0;"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade">
+          </iframe>
+        </section>
+      }
+
+      <!-- ===== Description ===== -->
+      <section class="card description-card">
+        @if (opp.location) {
+          <div class="location-pin">
+            <i class="bi bi-geo-alt-fill"></i>
+            <span>{{ opp.location }}</span>
+          </div>
+        }
+
+        <div class="closing-date">
+          <strong>Date de clôture pour les candidatures :</strong> {{ opp.expiresAt | date:'dd/MM/yyyy' }}
+        </div>
+
+        <h3 class="desc-title">Ci-dessous le descriptif de l'offre.</h3>
+        <div class="separator">****************************************************</div>
+
+        <p class="description">{{ opp.description }}</p>
+
+        <!-- S-IA2 : Match score breakdown -->
+        @if (matchLoading()) {
+          <div class="match-section match-section-loading">
+            <span class="dot-pulse"></span> Analyse de compatibilité par IA en cours...
+          </div>
+        }
+        @if (!matchLoading() && match()) {
+          @let m = match()!;
+          <div class="match-section" [class]="matchClass(m.score)">
+            <div class="match-header">
+              <div class="match-score-circle" [class]="matchClass(m.score)">
+                <strong>{{ m.score }}</strong>
+                <span>%</span>
+              </div>
+              <div class="match-text">
+                <h4>
+                  <i class="bi bi-bullseye"></i>
+                  Compatibilité avec ton profil
+                  @if (m.mockMode) {
+                    <span class="mock-tag" title="Mode démo : ajoute un crédit OpenAI pour des matchs réels">démo</span>
+                  }
+                </h4>
+                <p>{{ m.summary }}</p>
+              </div>
+            </div>
+
+            @if (m.matchingSkills.length > 0 || m.missingSkills.length > 0) {
+              <div class="match-skills">
+                @if (m.matchingSkills.length > 0) {
+                  <div class="skill-block">
+                    <span class="block-title"><i class="bi bi-check-circle-fill"></i> Tes atouts ({{ m.matchingSkills.length }})</span>
+                    <div class="skill-chips">
+                      @for (s of m.matchingSkills; track s) {
+                        <span class="skill-chip-match">{{ s }}</span>
+                      }
+                    </div>
+                  </div>
+                }
+                @if (m.missingSkills.length > 0) {
+                  <div class="skill-block">
+                    <span class="block-title"><i class="bi bi-exclamation-circle-fill"></i> À acquérir ({{ m.missingSkills.length }})</span>
+                    <div class="skill-chips">
+                      @for (s of m.missingSkills; track s) {
+                        <span class="skill-chip-miss">{{ s }}</span>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        }
+
+        <div class="cta-row">
+          @if (canApply()) {
+            <button class="btn-apply"
+                    (click)="apply()"
+                    [disabled]="opp.alreadyApplied">
+              @if (opp.alreadyApplied) {
+                Déjà postulé
+              } @else {
+                APPLIQUER
+              }
+            </button>
+          }
+
+          @if (canEdit()) {
+            <button class="btn-edit" (click)="viewApplications()" title="Voir candidatures reçues">
+              <i class="bi bi-people-fill"></i> Candidatures ({{ opp.applicationsCount }})
+            </button>
+            <button class="btn-edit btn-ia" (click)="detectDuplicates()" title="R-IA7 : détecter doublons">
+              <i class="bi bi-search"></i> Doublons (IA)
+            </button>
+            @if (isAlumni()) {
+              <button class="btn-edit btn-ia" (click)="loadReferCandidates()" title="A-IA2 : reco candidats à parrainer">
+                <i class="bi bi-stars"></i> Reco IA candidats
+              </button>
+            }
+            <button class="btn-edit btn-delete" (click)="deleteOpportunity()" title="Supprimer l'offre">
+              <i class="bi bi-trash"></i> Supprimer
+            </button>
+          }
+
+          @if (showRefer()) {
+            <div class="duplicates-panel refer-panel">
+              <h4><i class="bi bi-stars"></i> Candidats à parrainer (A-IA2)</h4>
+              @if (referLoading()) {
+                <p>⏳ Analyse des étudiants en cours...</p>
+              } @else if (referCandidates()) {
+                @if (referCandidates()!.candidates?.length > 0) {
+                  <ul class="refer-list">
+                    @for (c of referCandidates()!.candidates; track c.userId) {
+                      <li>
+                        <div class="cand-info">
+                          <strong>{{ c.name }}</strong>
+                          <span class="score-pill">{{ c.score }}%</span>
+                        </div>
+                        @if (c.matchedSkills?.length) {
+                          <div class="chips">
+                            @for (s of c.matchedSkills; track s) { <span class="chip">{{ s }}</span> }
+                          </div>
+                        }
+                        @if (c.reason) { <p class="reason">{{ c.reason }}</p> }
+                        <button class="btn-recommend" (click)="recommendCandidate(c.userId, c.name)">
+                          <i class="bi bi-send"></i> Recommander
+                        </button>
+                      </li>
+                    }
+                  </ul>
+                } @else {
+                  <p>Aucun étudiant pertinent identifié pour cette offre.</p>
+                }
+              }
+            </div>
+          }
+
+          @if (showDuplicates()) {
+            <div class="duplicates-panel">
+              @if (duplicatesLoading()) {
+                <p>⏳ Recherche d'offres similaires...</p>
+              } @else if (duplicates()) {
+                @if (duplicates()!.duplicates?.length > 0) {
+                  <h4><i class="bi bi-search"></i> Offres ressemblantes</h4>
+                  <ul>
+                    @for (dup of duplicates()!.duplicates; track dup.id) {
+                      <li>
+                        <a [routerLink]="['/jobs', dup.id]">{{ dup.title }}</a>
+                        <span class="sim">{{ dup.similarity }}% similaire</span>
+                      </li>
+                    }
+                  </ul>
+                } @else {
+                  <p>✓ Aucun doublon détecté.</p>
+                }
+              }
+            </div>
+          }
+
+          <span class="applications-count">
+            <i class="bi bi-people-fill"></i>
+            {{ opp.applicationsCount }} candidature(s)
+          </span>
+        </div>
+      </section>
+    </div>
+
+    <!-- ============ COLONNE DROITE ============ -->
+    <aside class="side-col">
+      <div class="card contact-card">
+        <div class="contact-avatar">
+          <i class="bi bi-person-circle"></i>
+        </div>
+        <div class="contact-info">
+          <div class="contact-name">{{ opp.postedByName }}</div>
+          <div class="contact-role">
+            @if (opp.company.sector) {
+              {{ opp.company.sector }} · {{ opp.company.name }}
+            } @else {
+              {{ opp.company.name }}
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="card company-card">
+        <h4>À propos de l'entreprise</h4>
+        <div class="company-name">
+          {{ opp.company.name }}
+          @if (opp.company.verified) {
+            <i class="bi bi-patch-check-fill verified" title="Entreprise vérifiée"></i>
+          }
+        </div>
+        @if (opp.company.description) {
+          <p class="company-desc">{{ opp.company.description }}</p>
+        }
+        <ul class="company-meta">
+          @if (opp.company.sector) { <li><strong>Secteur :</strong> {{ opp.company.sector }}</li> }
+          @if (opp.company.size)   { <li><strong>Taille :</strong> {{ opp.company.size }}</li> }
+          @if (opp.company.website) {
+            <li>
+              <strong>Site :</strong>
+              <a [href]="opp.company.website" target="_blank" rel="noopener">{{ opp.company.website }}</a>
+            </li>
+          }
+        </ul>
+      </div>
+
+      <a routerLink="/jobs" class="back-link-side">
+        <i class="bi bi-arrow-left"></i> Retour aux offres
+      </a>
+    </aside>
+  </div>
+} @else if (loading()) {
+  <div class="state-card">
+    <div class="spinner"></div>
+    <p>Chargement de l'offre...</p>
+  </div>
+} @else if (error()) {
+  <div class="state-card error">
+    <i class="bi bi-exclamation-triangle-fill"></i>
+    <p>{{ error() }}</p>
+    <a routerLink="/jobs" class="back-link">← Retour aux offres</a>
+  </div>
+}

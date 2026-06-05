@@ -1,0 +1,25 @@
+﻿# Maven
+**/target/
+**/*.jar
+**/*.war
+**/*.class
+
+# Node / Angular
+**/node_modules/
+**/.angular/
+**/dist/
+
+# Credentials & secrets
+auth-credentials.env
+**/.env
+**/uploads/
+
+# IDE
+**/.idea/
+**/*.iml
+**/.vscode/
+**/.DS_Store
+
+# Logs
+**/*.log
+**/logs/

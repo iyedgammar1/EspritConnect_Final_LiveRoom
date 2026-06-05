@@ -1,0 +1,54 @@
+<div class="form-page">
+  <a routerLink="/admin/companies" class="back">← Retour</a>
+
+  <div class="card">
+    <h1>{{ editingId() ? 'Modifier l\'entreprise' : 'Nouvelle entreprise' }}</h1>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" class="form">
+      <div class="field">
+        <label>Nom *</label>
+        <input formControlName="name" placeholder="Ex: Esprit Tech" />
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label>Secteur</label>
+          <input formControlName="sector" placeholder="IT, Finance, RH..." />
+        </div>
+        <div class="field">
+          <label>Taille</label>
+          <select formControlName="size">
+            <option value="">—</option>
+            <option value="1-10">1-10</option>
+            <option value="11-50">11-50</option>
+            <option value="51-200">51-200</option>
+            <option value="200+">200+</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Site web (https://...)</label>
+        <input formControlName="website" placeholder="https://exemple.com" />
+        @if (form.controls['website'].touched && form.controls['website'].invalid) {
+          <small class="err">URL invalide (doit commencer par http:// ou https://)</small>
+        }
+      </div>
+
+      <div class="field">
+        <label>Description</label>
+        <textarea formControlName="description" rows="4"></textarea>
+      </div>
+
+      @if (submitError()) {
+        <div class="error-box">
+          <i class="bi bi-exclamation-triangle-fill"></i> {{ submitError() }}
+        </div>
+      }
+
+      <button type="submit" [disabled]="submitting()" class="btn-submit">
+        {{ submitting() ? 'Enregistrement...' : (editingId() ? 'METTRE À JOUR' : 'CRÉER') }}
+      </button>
+    </form>
+  </div>
+</div>

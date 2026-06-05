@@ -1,0 +1,234 @@
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+.app-shell {
+  min-height: 100vh;
+  background: #f3f4f6;
+}
+
+/* ============ TOPBAR ============ */
+.topbar {
+  background: #f3f3f3;
+  border-bottom: 1px solid #e5e7eb;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.topbar-inner {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.brand {
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+
+  .brand-logo {
+    height: 48px;
+    width: auto;
+    display: block;
+    transition: opacity 0.15s;
+  }
+
+  &:hover .brand-logo { opacity: 0.85; }
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.icon-btn {
+  background: none;
+  border: none;
+  font-size: 22px;
+  color: #6b7280;
+  cursor: pointer;
+  padding: 8px;
+  transition: color 0.2s;
+
+  &:hover {
+    color: #111;
+  }
+}
+
+.user-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #f9fafb;
+  padding: 6px 14px 6px 8px;
+  border-radius: 999px;
+  font-size: 13px;
+  color: #111;
+
+  i { font-size: 22px; color: #6b7280; }
+
+  .user-role {
+    color: #e3000f;
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+  }
+}
+
+.logout-btn {
+  background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca;
+  width: 36px; height: 36px; border-radius: 50%;
+  font-size: 16px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  &:hover { background: #fee2e2; }
+}
+
+/* ============ BODY ============ */
+.app-body {
+  display: flex;
+  align-items: flex-start;
+  padding: 24px;
+  gap: 24px;
+  max-width: 1500px;
+  margin: 0 auto;
+}
+
+/* ============ SIDEBAR GAUCHE ============ */
+.sidebar {
+  width: 250px;
+  flex-shrink: 0;
+  background: #fff;
+  border-radius: 12px;
+  padding: 12px 8px;
+  position: sticky;
+  top: 88px;
+
+  nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    text-decoration: none;
+    color: #4b5563;
+    font-weight: 500;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+    background: transparent;
+    border: none;
+    width: 100%;
+    text-align: left;
+
+    i:first-child {
+      font-size: 18px;
+      width: 20px;
+      text-align: center;
+    }
+
+    .nav-label { flex: 1; }
+
+    .caret {
+      font-size: 11px;
+      opacity: 0.55;
+    }
+
+    &:hover {
+      background: #f9fafb;
+      color: #111;
+    }
+
+    &.active {
+      background: linear-gradient(to right, #ffe4e6 0%, transparent 100%);
+      color: #e3000f;
+      font-weight: 600;
+      border-left: 3px solid #e3000f;
+      padding-left: 11px;
+    }
+  }
+
+  /* niveau 0 : Jobs */
+  .nav-root {
+    font-size: 16px;
+    font-weight: 700;
+    color: #111;
+    background: #f3f4f6;
+
+    i:first-child { color: #e3000f; }
+
+    &:hover { background: #e5e7eb; }
+  }
+
+  /* niveau 1 : sous-catégories pliables */
+  .nav-children.level-1 {
+    margin: 4px 0 4px 8px;
+    padding-left: 8px;
+    border-left: 2px dashed #e5e7eb;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .nav-group {
+    font-weight: 600;
+    color: #374151;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+
+    i:first-child { color: #6b7280; }
+  }
+
+  /* niveau 2 : feuilles (liens) */
+  .nav-children.level-2 {
+    margin: 2px 0 4px 14px;
+    padding-left: 6px;
+    border-left: 1px solid #f1f5f9;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .nav-leaf {
+    font-size: 13px;
+    padding: 7px 12px;
+
+    i:first-child {
+      font-size: 14px;
+      color: #9ca3af;
+    }
+  }
+}
+
+/* ============ CONTENT ============ */
+.content {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ============ EMBEDDED MODE (iframe depuis Social) ============ */
+.app-shell.embedded-mode {
+  background: #f3f4f6;
+  min-height: 100vh;
+}
+
+.app-body.no-sidebar {
+  padding: 0;
+  gap: 0;
+  max-width: none;
+  margin: 0;
+}

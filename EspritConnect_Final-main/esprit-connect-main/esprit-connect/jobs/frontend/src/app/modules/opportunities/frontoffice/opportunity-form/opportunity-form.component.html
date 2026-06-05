@@ -1,0 +1,97 @@
+<div class="form-page">
+  <a routerLink="/jobs" class="back">← Retour</a>
+
+  <div class="card">
+    <h1>{{ editingId() ? 'Modifier l\'offre' : 'Publier une nouvelle offre' }}</h1>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" class="form">
+
+      <div class="field">
+        <label>Titre *</label>
+        <input formControlName="title" placeholder="Ex: Développeur Java Senior" />
+        @if (form.controls['title'].touched && form.controls['title'].invalid) {
+          <small class="err">Titre obligatoire (max 150 caractères)</small>
+        }
+      </div>
+
+      <div class="field">
+        <label>Description * (min 50 caractères)</label>
+        <textarea formControlName="description" rows="6"
+                  placeholder="Mission, profil recherché, environnement..."></textarea>
+        <small>{{ form.value.description?.length || 0 }} caractères</small>
+        @if (form.controls['description'].touched && form.controls['description'].invalid) {
+          <small class="err">Description trop courte</small>
+        }
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label>Type d'opportunité *</label>
+          <select formControlName="type">
+            @for (t of opportunityTypes; track t) {
+              <option [value]="t">{{ t }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Type de contrat</label>
+          <select formControlName="contractType">
+            <option value="">— Aucun —</option>
+            @for (c of contractTypes; track c) {
+              <option [value]="c">{{ c }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label>Ville</label>
+          <input formControlName="location" placeholder="Ex: Tunis" />
+        </div>
+
+        <div class="field">
+          <label>Salaire (TND)</label>
+          <input type="number" formControlName="salary" placeholder="Optionnel" />
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label>Entreprise *</label>
+          <select formControlName="companyId">
+            <option [value]="null">— Sélectionner —</option>
+            @for (c of verifiedCompanies(); track c.id) {
+              <option [value]="c.id">{{ c.name }}</option>
+            }
+          </select>
+          @if (verifiedCompanies().length === 0 && companies().length > 0) {
+            <small class="err">
+              Aucune entreprise vérifiée disponible. Les entreprises doivent être validées par un administrateur avant de pouvoir publier des offres.
+            </small>
+          }
+        </div>
+
+        <div class="field">
+          <label>Date d'expiration * (min 7 jours)</label>
+          <input type="datetime-local" formControlName="expiresAt" />
+        </div>
+      </div>
+
+      @if (submitError()) {
+        <div class="error-box">
+          <i class="bi bi-exclamation-triangle-fill"></i> {{ submitError() }}
+        </div>
+      }
+
+      <button type="submit" [disabled]="submitting()" class="btn-submit">
+        @if (submitting()) {
+          Enregistrement...
+        } @else {
+          {{ editingId() ? 'METTRE À JOUR' : 'PUBLIER L\'OFFRE' }}
+        }
+      </button>
+    </form>
+  </div>
+</div>

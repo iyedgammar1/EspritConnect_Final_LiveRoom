@@ -1,0 +1,89 @@
+<div class="gap-page">
+  <header class="page-header">
+    <h1><i class="bi bi-graph-up-arrow"></i> Skills Gap Analysis</h1>
+    <p class="subtitle">L'IA analyse tes offres bookmarkées et candidatures pour identifier les compétences à acquérir en priorité.</p>
+  </header>
+
+  @if (loading()) {
+    <div class="state card">
+      <div class="spinner"></div>
+      <p>Analyse en cours par l'IA...</p>
+    </div>
+  } @else if (error()) {
+    <div class="state card error">
+      <i class="bi bi-exclamation-triangle-fill"></i>
+      <p>{{ error() }}</p>
+    </div>
+  } @else if (analysis()) {
+    @let a = analysis()!;
+
+    <section class="card summary-card">
+      <div class="summary-inner">
+        <div class="summary-icon" [class.mock]="a.mockMode">
+          <i class="bi bi-bullseye"></i>
+        </div>
+        <div class="summary-text">
+          <h2>
+            {{ a.opportunitiesAnalyzed }} offre{{ a.opportunitiesAnalyzed > 1 ? 's' : '' }} analysée{{ a.opportunitiesAnalyzed > 1 ? 's' : '' }}
+            @if (a.mockMode) {
+              <span class="mock-tag" title="Mode démo : ajoute un crédit OpenAI pour des recommandations réelles">démo</span>
+            }
+          </h2>
+          <p>{{ a.summary }}</p>
+        </div>
+      </div>
+    </section>
+
+    @if (a.topGaps.length === 0) {
+      <div class="state card empty">
+        <i class="bi bi-emoji-smile-fill"></i>
+        <p>Aucune skill manquante détectée — tu as déjà le profil pour les offres que tu vises 🎉</p>
+        <a routerLink="/jobs">→ Explorer plus d'offres</a>
+      </div>
+    } @else {
+      <div class="gaps-grid">
+        @for (g of a.topGaps; track g.skill) {
+          <article class="gap-card">
+            <header class="gap-header">
+              <div class="gap-title">
+                <h3>{{ g.skill }}</h3>
+                @if (g.category) {
+                  <span class="category-tag">{{ g.category }}</span>
+                }
+              </div>
+              <div class="gap-stats">
+                <span class="freq-badge" [class]="freqClass(g.percentage)" [title]="g.frequency + ' offres sur ' + a.opportunitiesAnalyzed">
+                  {{ g.percentage }}%
+                </span>
+                @if (g.estimatedLearningTime) {
+                  <span class="time-badge"><i class="bi bi-clock"></i> {{ g.estimatedLearningTime }}</span>
+                }
+              </div>
+            </header>
+
+            <div class="recommendations">
+              <span class="reco-title"><i class="bi bi-lightbulb-fill"></i> Plan d'apprentissage</span>
+              <ol class="reco-list">
+                @for (r of g.recommendations; track r) {
+                  <li>{{ r }}</li>
+                }
+              </ol>
+            </div>
+
+            <footer class="gap-footer">
+              <button class="btn-add-skill"
+                      (click)="addToMySkills(g.skill, g.category)"
+                      [disabled]="addingSkill() === g.skill">
+                @if (addingSkill() === g.skill) {
+                  Ajout en cours...
+                } @else {
+                  <i class="bi bi-plus-lg"></i> J'ai déjà cette skill
+                }
+              </button>
+            </footer>
+          </article>
+        }
+      </div>
+    }
+  }
+</div>

@@ -1,0 +1,87 @@
+.header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 14px;
+  h1 { font-size: 24px; color: #111; margin: 0; }
+}
+
+.btn-new {
+  background: #e3000f; color: #fff; padding: 8px 16px; border-radius: 999px;
+  text-decoration: none; font-weight: 600; font-size: 13px;
+  display: inline-flex; align-items: center; gap: 6px;
+  &:hover { filter: brightness(0.9); }
+}
+
+.filters {
+  display: flex; gap: 8px; margin-bottom: 14px;
+
+  button {
+    background: #fff; border: 1px solid #e5e7eb;
+    padding: 8px 16px; border-radius: 999px;
+    font-size: 13px; font-weight: 500; cursor: pointer;
+    color: #6b7280;
+    &:hover { color: #111; }
+    &.active { background: #e3000f; color: #fff; border-color: #e3000f; }
+  }
+}
+
+.card { background: #fff; border-radius: 12px; }
+
+.table {
+  display: flex; flex-direction: column;
+  overflow: hidden;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 0.8fr 0.5fr 1fr 1.2fr;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 18px;
+  font-size: 13px;
+  border-bottom: 1px solid #f3f4f6;
+
+  &:last-child { border-bottom: none; }
+
+  &.head {
+    background: #f9fafb;
+    font-weight: 700;
+    color: #6b7280;
+    text-transform: uppercase;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+  }
+}
+
+.company-cell {
+  display: flex; flex-direction: column; gap: 2px;
+  strong { color: #111; }
+  .link { font-size: 11px; color: #9ca3af; text-decoration: none; }
+}
+
+.badge {
+  font-size: 11px; padding: 4px 10px; border-radius: 999px; font-weight: 600;
+  display: inline-flex; align-items: center; gap: 4px;
+  &.verified { background: #dcfce7; color: #15803d; }
+  &.pending  { background: #fef3c7; color: #92400e; }
+}
+
+.actions-col { text-align: right; }
+.actions-cell {
+  display: flex; gap: 6px; justify-content: flex-end;
+
+  button, a {
+    background: #f3f4f6; border: 1px solid #e5e7eb;
+    padding: 6px 10px; border-radius: 6px;
+    font-size: 11px; font-weight: 600; cursor: pointer;
+    text-decoration: none; color: #374151;
+    display: inline-flex; align-items: center; gap: 4px;
+    &:hover { background: #e5e7eb; }
+
+    &.btn-verify { background: #dcfce7; color: #15803d; border-color: #bbf7d0; &:hover { background: #bbf7d0; } }
+    &.btn-delete { background: #fef2f2; color: #b91c1c; border-color: #fecaca; &:hover { background: #fee2e2; } }
+  }
+}
+
+.state { padding: 50px 20px; text-align: center; color: #6b7280;
+  &.empty i { font-size: 38px; display: block; opacity: 0.3; margin-bottom: 8px; }
+}

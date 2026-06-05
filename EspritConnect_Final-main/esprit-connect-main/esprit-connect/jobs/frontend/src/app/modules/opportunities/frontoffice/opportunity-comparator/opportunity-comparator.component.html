@@ -1,0 +1,175 @@
+<div class="compare-page">
+  <header class="page-header">
+    <div>
+      <h1><i class="bi bi-table"></i> Comparer les offres</h1>
+      <p class="subtitle">Compare jusqu'à 3 offres côte à côte pour faire le bon choix.</p>
+    </div>
+    @if (comparison.count() > 0) {
+      <button class="btn-clear" (click)="clearAll()">
+        <i class="bi bi-trash"></i> Vider la comparaison
+      </button>
+    }
+  </header>
+
+  @if (loading()) {
+    <div class="state card">Chargement...</div>
+  } @else if (rows().length === 0) {
+    <div class="state card empty">
+      <i class="bi bi-table"></i>
+      <p>Aucune offre sélectionnée pour comparaison.</p>
+      <p class="hint">Va sur <a routerLink="/jobs">Jobs</a> et clique le bouton <strong>+</strong> en haut à droite de 2-3 cartes.</p>
+    </div>
+  } @else {
+    <div class="compare-grid" [style.--cols]="rows().length">
+      <!-- Header row with offer cards -->
+      <div class="row-header">
+        <div class="row-label"></div>
+        @for (r of rows(); track r.opp.id) {
+          <div class="col-head">
+            <button class="btn-remove" (click)="removeFromCompare(r.opp.id)" title="Retirer">
+              <i class="bi bi-x"></i>
+            </button>
+            <h3>
+              <a [routerLink]="['/jobs', r.opp.id]">{{ r.opp.title }}</a>
+            </h3>
+            <div class="company">{{ r.opp.company.name }}</div>
+          </div>
+        }
+      </div>
+
+      <!-- Match score row -->
+      @if (auth.hasRole('STUDENT', 'ALUMNI')) {
+        <div class="row">
+          <div class="row-label"><i class="bi bi-bullseye"></i> Match IA</div>
+          @for (r of rows(); track r.opp.id) {
+            <div class="col">
+              @if (r.match) {
+                <span class="match-badge" [class]="matchClass(r.match.score)">{{ r.match.score }}%</span>
+              } @else {
+                <span class="muted">—</span>
+              }
+            </div>
+          }
+        </div>
+      }
+
+      <!-- Type -->
+      <div class="row">
+        <div class="row-label">Type</div>
+        @for (r of rows(); track r.opp.id) {
+          <div class="col"><span class="badge type">{{ r.opp.type }}</span></div>
+        }
+      </div>
+
+      <!-- Contract -->
+      <div class="row">
+        <div class="row-label">Contrat</div>
+        @for (r of rows(); track r.opp.id) {
+          <div class="col">{{ r.opp.contractType || '—' }}</div>
+        }
+      </div>
+
+      <!-- Location -->
+      <div class="row">
+        <div class="row-label">Localisation</div>
+        @for (r of rows(); track r.opp.id) {
+          <div class="col">{{ r.opp.location || '—' }}</div>
+        }
+      </div>
+
+      <!-- Salary -->
+      <div class="row">
+        <div class="row-label">Salaire</div>
+        @for (r of rows(); track r.opp.id) {
+          <div class="col">
+            @if (r.opp.salary) {
+              <strong class="salary">{{ r.opp.salary }} TND</strong>
+            } @else {
+              <span class="muted">non communiqué</span>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Category -->
+      <div class="row">
+        <div class="row-label">Catégorie</div>
+        @for (r of rows(); track r.opp.id) {
+          <div class="col">{{ r.opp.category?.name || '—' }}</div>
+        }
+      </div>
+
+      <!-- Expiration -->
+      <div class="row">
+        <div class="row-label">Expire le</div>
+        @for (r of rows(); track r.opp.id) {
+          <div class="col">{{ r.opp.expiresAt | date:'dd/MM/yyyy' }}</div>
+        }
+      </div>
+
+      <!-- Applications count -->
+      <div class="row">
+        <div class="row-label">Candidatures reçues</div>
+        @for (r of rows(); track r.opp.id) {
+          <div class="col">{{ r.opp.applicationsCount }}</div>
+        }
+      </div>
+
+      <!-- Status -->
+      <div class="row">
+        <div class="row-label">Déjà postulé ?</div>
+        @for (r of rows(); track r.opp.id) {
+          <div class="col">
+            @if (r.opp.alreadyApplied) {
+              <span class="badge applied"><i class="bi bi-check-circle-fill"></i> oui</span>
+            } @else {
+              <span class="muted">non</span>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Matching skills -->
+      @if (auth.hasRole('STUDENT', 'ALUMNI')) {
+        <div class="row tall">
+          <div class="row-label"><i class="bi bi-check-circle-fill"></i> Tes atouts</div>
+          @for (r of rows(); track r.opp.id) {
+            <div class="col">
+              @if (r.match && r.match.matchingSkills.length > 0) {
+                <div class="chips">
+                  @for (s of r.match.matchingSkills; track s) {
+                    <span class="chip-match">{{ s }}</span>
+                  }
+                </div>
+              } @else { <span class="muted">—</span> }
+            </div>
+          }
+        </div>
+        <div class="row tall">
+          <div class="row-label"><i class="bi bi-exclamation-circle-fill"></i> À acquérir</div>
+          @for (r of rows(); track r.opp.id) {
+            <div class="col">
+              @if (r.match && r.match.missingSkills.length > 0) {
+                <div class="chips">
+                  @for (s of r.match.missingSkills; track s) {
+                    <span class="chip-miss">{{ s }}</span>
+                  }
+                </div>
+              } @else { <span class="muted">aucune</span> }
+            </div>
+          }
+        </div>
+      }
+
+      <!-- Actions -->
+      <div class="row actions-row">
+        <div class="row-label"></div>
+        @for (r of rows(); track r.opp.id) {
+          <div class="col">
+            <a [routerLink]="['/jobs', r.opp.id]" class="btn-view">Voir le détail →</a>
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>

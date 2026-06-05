@@ -1,0 +1,46 @@
+<div class="page">
+  <header class="page-header">
+    <h1><i class="bi bi-bookmarks-fill"></i> Talent Pool</h1>
+    <p class="subtitle">Tes candidats favoris à recontacter pour de futures offres.</p>
+  </header>
+
+  @if (loading()) {
+    <div class="state card">Chargement...</div>
+  } @else if (entries().length === 0) {
+    <div class="state card empty">
+      <i class="bi bi-person-plus"></i>
+      <p>Aucun candidat dans ton talent pool.</p>
+      <p class="hint">Tu peux ajouter un candidat depuis la page <strong>"Candidatures reçues"</strong> d'une offre.</p>
+    </div>
+  } @else {
+    <div class="pool-grid">
+      @for (e of entries(); track e.candidateId) {
+        <article class="pool-card">
+          <header>
+            <div class="avatar"><i class="bi bi-person-circle"></i></div>
+            <div class="info">
+              <strong>{{ e.candidateName }}</strong>
+              <small>{{ e.candidateEmail }}</small>
+            </div>
+          </header>
+          @if (e.comment) {
+            <p class="comment">{{ e.comment }}</p>
+          }
+          @if (e.tags) {
+            <div class="tags">
+              @for (t of e.tags.split(','); track t) {
+                <span class="tag">{{ t.trim() }}</span>
+              }
+            </div>
+          }
+          <footer>
+            <span class="date">Ajouté le {{ e.addedAt | date:'dd/MM/yyyy' }}</span>
+            <button class="btn-remove" (click)="remove(e)">
+              <i class="bi bi-trash"></i> Retirer
+            </button>
+          </footer>
+        </article>
+      }
+    </div>
+  }
+</div>

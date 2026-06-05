@@ -1,0 +1,28 @@
+<div class="page">
+  <h1>Mes favoris</h1>
+
+  @if (loading()) {
+    <div class="state">Chargement...</div>
+  } @else if (page() && page()!.totalElements > 0) {
+    <div class="list">
+      @for (b of page()!.content; track b.id) {
+        <article class="bm-card">
+          <i class="bi bi-bookmark-heart-fill"></i>
+          <div class="info">
+            <a [routerLink]="['/jobs', b.opportunityId]" class="title">{{ b.opportunityTitle }}</a>
+            <div class="meta">Sauvegardé le {{ b.savedAt | date:'dd/MM/yyyy HH:mm' }}</div>
+          </div>
+          <button class="btn-remove" (click)="remove(b.opportunityId)" title="Retirer">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </article>
+      }
+    </div>
+  } @else {
+    <div class="state empty">
+      <i class="bi bi-bookmark"></i>
+      <p>Aucune offre en favori pour l'instant.</p>
+      <a routerLink="/jobs">→ Parcourir les offres</a>
+    </div>
+  }
+</div>

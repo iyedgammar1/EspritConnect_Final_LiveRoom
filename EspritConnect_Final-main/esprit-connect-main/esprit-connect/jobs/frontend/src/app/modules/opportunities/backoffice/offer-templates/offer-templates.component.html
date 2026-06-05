@@ -1,0 +1,80 @@
+<div class="page">
+  <header class="page-header">
+    <h1><i class="bi bi-files"></i> Templates d'offres</h1>
+    <p class="subtitle">Crée des modèles d'offres réutilisables. L'IA peut t'aider à générer la description.</p>
+  </header>
+
+  <!-- R-IA1 Generation IA -->
+  <section class="card ia-card">
+    <h2><i class="bi bi-magic"></i> Génère une description avec l'IA</h2>
+    <div class="ia-form">
+      <input placeholder="Titre du poste" [value]="iaInput().title" (input)="updateIaInput('title', $any($event.target).value)" />
+      <input placeholder="Skills (séparées par virgule)" [value]="iaInput().skills" (input)="updateIaInput('skills', $any($event.target).value)" />
+      <select [value]="iaInput().contractType" (change)="updateIaInput('contractType', $any($event.target).value)">
+        <option value="CDI">CDI</option><option value="CDD">CDD</option>
+        <option value="STAGE">STAGE</option><option value="FREELANCE">FREELANCE</option>
+      </select>
+      <input placeholder="Localisation" [value]="iaInput().location" (input)="updateIaInput('location', $any($event.target).value)" />
+      <button (click)="generateWithIa()" [disabled]="iaGenerating()" class="btn-ia">
+        @if (iaGenerating()) { Génération... } @else { ✨ Générer }
+      </button>
+    </div>
+    @if (iaResult()) {
+      <div class="ia-result">
+        <p class="ia-success">✓ Description générée et insérée dans le formulaire ci-dessous. Tu peux l'éditer.</p>
+      </div>
+    }
+  </section>
+
+  <!-- Nouveau template -->
+  <section class="card">
+    <h2>Nouveau template</h2>
+    <div class="form-grid">
+      <input placeholder="Nom du template *" [value]="newTpl().name" (input)="updateNewTpl('name', $any($event.target).value)" />
+      <input placeholder="Titre type" [value]="newTpl().titleTemplate" (input)="updateNewTpl('titleTemplate', $any($event.target).value)" />
+      <select [value]="newTpl().type" (change)="updateNewTpl('type', $any($event.target).value)">
+        <option value="JOB">JOB</option><option value="INTERNSHIP">INTERNSHIP</option>
+        <option value="PFE">PFE</option><option value="ALTERNANCE">ALTERNANCE</option>
+      </select>
+      <select [value]="newTpl().contractType" (change)="updateNewTpl('contractType', $any($event.target).value)">
+        <option value="CDI">CDI</option><option value="CDD">CDD</option>
+        <option value="STAGE">STAGE</option><option value="FREELANCE">FREELANCE</option>
+      </select>
+    </div>
+    <textarea rows="6" placeholder="Description type" [value]="newTpl().descriptionTemplate"
+              (input)="updateNewTpl('descriptionTemplate', $any($event.target).value)"></textarea>
+    <button (click)="create()" [disabled]="creating() || !newTpl().name" class="btn-create">
+      @if (creating()) { Création... } @else { Créer le template }
+    </button>
+  </section>
+
+  <!-- Liste -->
+  <section class="card">
+    <h2>Mes templates ({{ templates().length }})</h2>
+    @if (loading()) {
+      <div class="state">Chargement...</div>
+    } @else if (templates().length === 0) {
+      <div class="state empty">Aucun template. Crée-en un ci-dessus.</div>
+    } @else {
+      <div class="tpl-list">
+        @for (t of templates(); track t.id) {
+          <article class="tpl-card">
+            <header>
+              <strong>{{ t.name }}</strong>
+              <span class="tags">
+                @if (t.type) { <span class="tag">{{ t.type }}</span> }
+                @if (t.contractType) { <span class="tag">{{ t.contractType }}</span> }
+              </span>
+            </header>
+            @if (t.titleTemplate) { <p class="tpl-title">{{ t.titleTemplate }}</p> }
+            @if (t.descriptionTemplate) { <p class="tpl-desc">{{ t.descriptionTemplate.length > 200 ? (t.descriptionTemplate | slice:0:200) + '...' : t.descriptionTemplate }}</p> }
+            <footer>
+              <small>{{ t.createdAt | date:'dd/MM/yyyy' }}</small>
+              <button class="btn-remove" (click)="remove(t)"><i class="bi bi-trash"></i></button>
+            </footer>
+          </article>
+        }
+      </div>
+    }
+  </section>
+</div>

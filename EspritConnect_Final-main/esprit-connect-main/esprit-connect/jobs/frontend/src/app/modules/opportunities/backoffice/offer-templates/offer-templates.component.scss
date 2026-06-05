@@ -1,0 +1,74 @@
+.page { max-width: 1100px; }
+.page-header { margin-bottom: 20px;
+  h1 { font-size: 26px; color: #111; margin: 0 0 4px; display: flex; align-items: center; gap: 10px; i { color: #e3000f; } }
+  .subtitle { color: #6b7280; font-size: 14px; margin: 0; }
+}
+
+.card {
+  background: #fff; border-radius: 12px; padding: 22px; margin-bottom: 16px;
+  h2 { font-size: 16px; color: #111; margin: 0 0 14px; font-weight: 700;
+       display: flex; align-items: center; gap: 8px; }
+}
+
+/* IA card */
+.ia-card {
+  background: linear-gradient(135deg, #faf5ff, #fef2f2);
+  border: 1px solid #e9d5ff;
+  h2 i { color: #7c3aed; }
+}
+
+.ia-form, .form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+  input, select {
+    border: 1px solid #d1d5db; border-radius: 6px; padding: 9px 12px;
+    font-size: 13px; outline: none;
+    &:focus { border-color: #7c3aed; }
+  }
+}
+.form-grid input:focus, .form-grid select:focus { border-color: #e3000f; }
+
+textarea {
+  width: 100%;
+  border: 1px solid #d1d5db; border-radius: 6px; padding: 12px;
+  font-family: inherit; font-size: 13px; outline: none; resize: vertical;
+  &:focus { border-color: #e3000f; }
+  margin-bottom: 12px;
+}
+
+.btn-ia, .btn-create {
+  border: none; border-radius: 999px; padding: 9px 20px;
+  font-size: 12px; font-weight: 700; cursor: pointer; color: #fff;
+  display: inline-flex; align-items: center; gap: 6px;
+  &:disabled { opacity: 0.6; cursor: not-allowed; }
+}
+.btn-ia { background: linear-gradient(135deg, #7c3aed, #e3000f); &:hover:not(:disabled) { filter: brightness(0.9); } }
+.btn-create { background: #e3000f; &:hover:not(:disabled) { filter: brightness(0.9); } }
+
+.ia-result .ia-success {
+  background: #dcfce7; color: #15803d; padding: 8px 12px; border-radius: 6px;
+  font-size: 13px; margin: 12px 0 0;
+}
+
+/* Liste */
+.tpl-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.tpl-card {
+  background: #f9fafb; border: 1px solid #f3f4f6; border-radius: 10px; padding: 14px;
+  display: flex; flex-direction: column; gap: 8px;
+  header { display: flex; justify-content: space-between; align-items: center; gap: 8px;
+           strong { color: #111; } }
+  .tags { display: flex; gap: 4px; }
+  .tag { background: #e3000f; color: #fff; font-size: 10px; padding: 2px 8px; border-radius: 999px; font-weight: 600; }
+  .tpl-title { font-size: 13px; color: #4b5563; margin: 0; font-style: italic; }
+  .tpl-desc { font-size: 12px; color: #6b7280; margin: 0; line-height: 1.4; }
+  footer { display: flex; justify-content: space-between; align-items: center;
+           small { color: #9ca3af; font-size: 11px; }
+           .btn-remove { background: transparent; border: 1px solid #fecaca; color: #b91c1c;
+                        padding: 4px 8px; border-radius: 50%; cursor: pointer;
+                        &:hover { background: #fef2f2; } } }
+}
+
+.state { padding: 30px; text-align: center; color: #6b7280;
+  &.empty { font-size: 13px; } }

@@ -1,0 +1,64 @@
+@if (opportunity(); as opp) {
+  <div class="apply-page">
+    <a [routerLink]="['/jobs', opp.id]" class="back">← Retour à l'offre</a>
+
+    <div class="card">
+      <h1>Postuler à : {{ opp.title }}</h1>
+      <p class="company">{{ opp.company.name }} · {{ opp.type }}@if (opp.contractType) {<span>, {{ opp.contractType }}</span>}</p>
+
+      <form [formGroup]="form" (ngSubmit)="submit()">
+
+        <div class="field">
+          <label>CV (PDF, max 5 Mo) *</label>
+          <input type="file" accept="application/pdf" (change)="onCvSelected($event)" />
+          @if (cvFile()) {
+            <small class="file-ok">✓ {{ cvFile()!.name }} ({{ (cvFile()!.size / 1024 / 1024).toFixed(2) }} Mo)</small>
+          }
+          @if (cvError()) {
+            <small class="file-error">{{ cvError() }}</small>
+          }
+        </div>
+
+        <div class="field">
+          <div class="letter-header">
+            <label>Lettre de motivation (optionnelle, max 2000 caractères)</label>
+            <button type="button"
+                    class="btn-generate-letter"
+                    (click)="generateLetter()"
+                    [disabled]="generatingLetter()">
+              @if (generatingLetter()) {
+                <span class="spinner-sm"></span> Génération...
+              } @else {
+                <i class="bi bi-magic"></i> Générer ma lettre par IA
+              }
+            </button>
+          </div>
+          <textarea formControlName="coverLetter" rows="10" placeholder="Présente-toi en quelques mots... ou clique le bouton ✨ pour qu'on la rédige pour toi."></textarea>
+          <div class="letter-footer">
+            <small>{{ form.value.coverLetter?.length || 0 }} / 2000</small>
+            @if (letterGenerated()) {
+              <span class="letter-status" [class.mock]="letterMockMode()">
+                <i class="bi bi-check-circle-fill"></i>
+                Lettre générée par IA{{ letterMockMode() ? ' (mode démo)' : '' }} — tu peux l'éditer
+              </span>
+            }
+          </div>
+        </div>
+
+        @if (submitError()) {
+          <div class="error-box">
+            <i class="bi bi-exclamation-triangle-fill"></i> {{ submitError() }}
+          </div>
+        }
+
+        <button type="submit" [disabled]="submitting() || !cvFile()" class="btn-submit">
+          @if (submitting()) {
+            <span class="spinner-sm"></span> Envoi en cours...
+          } @else {
+            ENVOYER MA CANDIDATURE
+          }
+        </button>
+      </form>
+    </div>
+  </div>
+}

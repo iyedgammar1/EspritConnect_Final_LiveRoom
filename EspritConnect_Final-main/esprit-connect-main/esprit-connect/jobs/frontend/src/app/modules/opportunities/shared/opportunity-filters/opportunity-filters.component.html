@@ -1,0 +1,59 @@
+<div class="filters-card">
+  <div class="header">
+    <i class="bi bi-funnel-fill"></i>
+    <span>Filter by</span>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="apply()" class="form">
+
+    <div class="field">
+      <label>Keyword</label>
+      <input type="text" formControlName="keyword" placeholder="Job title, company..." />
+    </div>
+
+    <div class="field">
+      <label>Employment type</label>
+      <select formControlName="type">
+        <option value="">All</option>
+        @for (t of opportunityTypes; track t) {
+          <option [value]="t">{{ t }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Contract</label>
+      <select formControlName="contractType">
+        <option value="">All</option>
+        @for (c of contractTypes; track c) {
+          <option [value]="c">{{ c }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Location</label>
+      <input type="text" formControlName="location" placeholder="City..." />
+    </div>
+
+    <div class="field">
+      <label>Min salary</label>
+      <input type="number" formControlName="minSalary" placeholder="e.g. 2000" />
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="btn-apply">Apply</button>
+      <button type="button" class="btn-reset" (click)="reset()">Reset</button>
+    </div>
+  </form>
+</div>
+
+<div class="banner">
+  <div class="banner-inner">
+    <div class="banner-text">
+      <strong>JOBS</strong>
+      <span>find your dream opportunity</span>
+    </div>
+    <i class="bi bi-bullseye"></i>
+  </div>
+</div>

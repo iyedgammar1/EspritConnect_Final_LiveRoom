@@ -1,0 +1,70 @@
+<div class="page">
+  <header class="page-header">
+    <h1><i class="bi bi-link-45deg"></i> Recommandations alumni</h1>
+    <p class="subtitle">A-M3 · Les alumni recommandent des étudiants pour des offres.</p>
+  </header>
+
+  <!-- Pour moi (vue student) -->
+  <section class="card">
+    <h2><i class="bi bi-inbox"></i> Offres où je suis recommandé(e)</h2>
+    @if (loadingForMe()) { <div class="state">Chargement...</div> }
+    @else if (forMe().length === 0) {
+      <div class="state empty">
+        <i class="bi bi-bell-slash"></i>
+        <p>Aucune recommandation reçue pour le moment. Networke avec des alumni !</p>
+      </div>
+    }
+    @else {
+      <ul class="referral-list">
+        @for (r of forMe(); track r.id) {
+          <li>
+            <i class="bi bi-mortarboard"></i>
+            <div class="info">
+              <p>
+                <strong>{{ r.alumniName }}</strong> te recommande pour
+                <a [routerLink]="['/jobs', r.opportunityId]">{{ r.opportunityTitle }}</a>
+              </p>
+              @if (r.message) { <p class="msg">« {{ r.message }} »</p> }
+              <small>{{ r.createdAt | date:'dd/MM/yyyy HH:mm' }}</small>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  <!-- Mes recommandations (vue alumni) -->
+  @if (isAlumni()) {
+    <section class="card">
+      <h2><i class="bi bi-megaphone"></i> Mes recommandations envoyées</h2>
+      <p class="hint">
+        💡 Pour recommander un étudiant : va sur une offre, ouvre la liste des candidats (ou utilise A-IA2 Reco IA),
+        et clique sur "Recommander".
+      </p>
+      @if (loadingMy()) { <div class="state">Chargement...</div> }
+      @else if (myReferrals().length === 0) {
+        <div class="state empty">
+          <p>Aucune recommandation envoyée.</p>
+        </div>
+      }
+      @else {
+        <ul class="referral-list">
+          @for (r of myReferrals(); track r.id) {
+            <li>
+              <i class="bi bi-person-check"></i>
+              <div class="info">
+                <p>
+                  <strong>{{ r.studentName }}</strong> →
+                  <a [routerLink]="['/jobs', r.opportunityId]">{{ r.opportunityTitle }}</a>
+                </p>
+                @if (r.message) { <p class="msg">« {{ r.message }} »</p> }
+                <small>{{ r.createdAt | date:'dd/MM/yyyy HH:mm' }}</small>
+              </div>
+              <button class="btn-x" (click)="deleteReferral(r.id)"><i class="bi bi-trash"></i></button>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  }
+</div>

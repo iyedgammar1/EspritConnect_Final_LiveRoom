@@ -1,0 +1,227 @@
+<div class="page">
+  <a [routerLink]="['/jobs', opportunityId]" class="back">← Retour à l'offre</a>
+
+  @if (opportunity(); as opp) {
+    <h1>Candidatures reçues</h1>
+    <p class="subtitle">{{ opp.title }} · {{ opp.company.name }}</p>
+  }
+
+  @if (loading()) {
+    <div class="state">Chargement...</div>
+  } @else if (error()) {
+    <div class="state error">{{ error() }}</div>
+  } @else if (page() && page()!.totalElements > 0) {
+
+    <!-- R-M6 Bulk actions toolbar -->
+    <div class="bulk-bar" [class.active]="selectedCount() > 0">
+      <label class="select-all">
+        <input type="checkbox"
+               [checked]="selectedCount() === page()!.content.length && page()!.content.length > 0"
+               (change)="toggleSelectAll()" />
+        @if (selectedCount() === 0) { Tout sélectionner }
+        @else { {{ selectedCount() }} sélectionnée(s) }
+      </label>
+      @if (selectedCount() > 0) {
+        <div class="bulk-actions">
+          <select [value]="bulkStatusValue()" (change)="bulkStatusValue.set($any($event.target).value)">
+            <option value="REVIEWING">REVIEWING</option>
+            <option value="ACCEPTED">ACCEPTED</option>
+            <option value="REJECTED">REJECTED</option>
+          </select>
+          <button class="btn-bulk" (click)="applyBulk()" [disabled]="bulkApplying()">
+            @if (bulkApplying()) { Application... } @else { Appliquer le statut }
+          </button>
+        </div>
+      }
+    </div>
+
+    <div class="list">
+      @for (app of page()!.content; track app.id) {
+        <article class="app-card">
+          <div class="card-main">
+            <input type="checkbox" [checked]="isSelected(app.id)" (change)="toggleSelect(app.id)" class="bulk-check" />
+
+            <div class="candidate">
+              <i class="bi bi-person-circle"></i>
+              <div>
+                <div class="name">{{ app.candidateName }}</div>
+                <div class="date">{{ app.submittedAt | date:'dd/MM/yyyy HH:mm' }}</div>
+              </div>
+            </div>
+
+            @if (app.coverLetter) {
+              <details class="letter">
+                <summary>Lettre de motivation ({{ app.coverLetter.length }} car.)</summary>
+                <p>{{ app.coverLetter }}</p>
+              </details>
+            }
+
+            <div class="actions">
+              <a [href]="cvHref(app.cvUrl)" target="_blank" class="cv">
+                <i class="bi bi-file-pdf-fill"></i> CV
+              </a>
+
+              <span class="badge" [class]="statusClass(app.status)">{{ app.status }}</span>
+
+              <select [value]="app.status" (change)="updateStatus(app, $any($event.target).value)">
+                <option value="PENDING" [disabled]="app.status !== 'PENDING'">PENDING</option>
+                <option value="REVIEWING" [disabled]="app.status === 'ACCEPTED' || app.status === 'REJECTED'">REVIEWING</option>
+                <option value="ACCEPTED" [disabled]="app.status !== 'REVIEWING'">ACCEPTED</option>
+                <option value="REJECTED" [disabled]="app.status === 'ACCEPTED' || app.status === 'REJECTED'">REJECTED</option>
+              </select>
+
+              <button class="btn-ia-toggle" (click)="togglePanel(app.id)">
+                @if (isExpanded(app.id)) { ▲ Masquer } @else { ✨ IA & notes }
+              </button>
+            </div>
+          </div>
+
+          <!-- Panel IA + Notes + Interview -->
+          @if (isExpanded(app.id)) {
+            <div class="ia-panel">
+              <!-- IA Buttons row -->
+              <div class="ia-actions">
+                <button class="ia-btn" (click)="runRank(app.id)" [disabled]="getBlock(app.id).loadingRank">
+                  <i class="bi bi-bar-chart"></i> R-IA2 Score
+                </button>
+                <button class="ia-btn" (click)="runCvSummary(app.id)" [disabled]="getBlock(app.id).loadingCv">
+                  <i class="bi bi-file-text"></i> R-IA3 Résumé CV
+                </button>
+                <button class="ia-btn" (click)="runInterviewQuestions(app.id)" [disabled]="getBlock(app.id).loadingQuestions">
+                  <i class="bi bi-chat-quote"></i> R-IA4 Questions
+                </button>
+                <button class="ia-btn warning" (click)="runSuspicious(app.id)" [disabled]="getBlock(app.id).loadingSuspicious">
+                  <i class="bi bi-shield-exclamation"></i> R-IA5 Suspect ?
+                </button>
+                <button class="ia-btn talent" (click)="addToTalentPool(app)" [disabled]="getBlock(app.id).inTalentPool">
+                  @if (getBlock(app.id).inTalentPool) { ✓ Dans le pool } @else { <i class="bi bi-star"></i> Talent pool }
+                </button>
+                <button class="ia-btn schedule" (click)="toggleInterviewForm(app.id)">
+                  <i class="bi bi-calendar-check"></i> Entretien
+                </button>
+              </div>
+
+              <!-- Results : Rank -->
+              @if (getBlock(app.id).loadingRank) { <div class="ia-result loading">⏳ Analyse en cours...</div> }
+              @if (getBlock(app.id).rank; as r) {
+                <div class="ia-result rank">
+                  <div class="score-circle" [style.background]="scoreColor(r.score)">
+                    {{ r.score }}<small>/100</small>
+                  </div>
+                  <div class="rank-text">
+                    @if (r.strengths?.length) {
+                      <p><strong>✓ Forces :</strong> {{ r.strengths.join(', ') }}</p>
+                    }
+                    @if (r.weaknesses?.length) {
+                      <p><strong>✗ Faiblesses :</strong> {{ r.weaknesses.join(', ') }}</p>
+                    }
+                    @if (r.justification) { <p class="just">{{ r.justification }}</p> }
+                  </div>
+                </div>
+              }
+
+              <!-- Results : CV summary -->
+              @if (getBlock(app.id).loadingCv) { <div class="ia-result loading">⏳ Résumé CV...</div> }
+              @if (getBlock(app.id).cvSummary; as r) {
+                <div class="ia-result cv">
+                  <h4><i class="bi bi-file-text"></i> Résumé du CV</h4>
+                  @if (r.summary) { <p>{{ r.summary }}</p> }
+                  @if (r.experience) { <p><strong>Expérience :</strong> {{ r.experience }}</p> }
+                  @if (r.skills?.length) {
+                    <div class="skill-chips">
+                      @for (s of r.skills; track s) { <span class="chip">{{ s }}</span> }
+                    </div>
+                  }
+                </div>
+              }
+
+              <!-- Results : Interview questions -->
+              @if (getBlock(app.id).loadingQuestions) { <div class="ia-result loading">⏳ Questions...</div> }
+              @if (getBlock(app.id).interviewQuestions; as r) {
+                <div class="ia-result questions">
+                  <h4><i class="bi bi-chat-quote"></i> Questions d'entretien suggérées</h4>
+                  @if (r.questions?.length) {
+                    <ol>
+                      @for (q of r.questions; track q) { <li>{{ q }}</li> }
+                    </ol>
+                  }
+                </div>
+              }
+
+              <!-- Results : Suspicious -->
+              @if (getBlock(app.id).loadingSuspicious) { <div class="ia-result loading">⏳ Analyse...</div> }
+              @if (getBlock(app.id).suspicious; as r) {
+                <div class="ia-result suspect" [class.warn]="r.suspicious">
+                  <h4>
+                    @if (r.suspicious) { <i class="bi bi-exclamation-triangle-fill"></i> Suspect }
+                    @else { <i class="bi bi-shield-check"></i> RAS }
+                  </h4>
+                  @if (r.reasons?.length) {
+                    <ul>
+                      @for (reason of r.reasons; track reason) { <li>{{ reason }}</li> }
+                    </ul>
+                  }
+                </div>
+              }
+
+              <!-- Interview form -->
+              @if (getBlock(app.id).showInterview) {
+                <div class="interview-form">
+                  <h4><i class="bi bi-calendar-check"></i> Proposer un entretien</h4>
+                  <label>Créneaux (ISO, séparés par virgule)</label>
+                  <input placeholder="2026-06-01T10:00:00, 2026-06-02T14:00:00"
+                         [value]="getBlock(app.id).interviewSlots || ''"
+                         (input)="updateInterviewSlots(app.id, $any($event.target).value)" />
+                  <div class="row">
+                    <select [value]="getBlock(app.id).interviewMode" (change)="updateInterviewMode(app.id, $any($event.target).value)">
+                      <option value="ONLINE">En ligne</option>
+                      <option value="ONSITE">Sur place</option>
+                    </select>
+                    <input placeholder="Lien Meet ou adresse"
+                           [value]="getBlock(app.id).interviewLink || ''"
+                           (input)="updateInterviewLink(app.id, $any($event.target).value)" />
+                  </div>
+                  <button class="btn-confirm" (click)="proposeInterview(app.id)" [disabled]="getBlock(app.id).proposingInterview">
+                    @if (getBlock(app.id).proposingInterview) { Envoi... } @else { Envoyer la proposition }
+                  </button>
+                </div>
+              }
+
+              <!-- R-M3 Notes -->
+              <div class="notes-block">
+                <h4><i class="bi bi-sticky"></i> Notes privées</h4>
+                <div class="add-note">
+                  <input placeholder="Ajouter une note..."
+                         [value]="getBlock(app.id).newNote || ''"
+                         (input)="updateNewNote(app.id, $any($event.target).value)"
+                         (keyup.enter)="addNote(app.id)" />
+                  <button (click)="addNote(app.id)">+</button>
+                </div>
+                @if (getBlock(app.id).loadingNotes) {
+                  <p class="muted">Chargement notes...</p>
+                } @else if ((getBlock(app.id).notes || []).length > 0) {
+                  <ul class="notes-list">
+                    @for (n of getBlock(app.id).notes!; track n.id) {
+                      <li>
+                        <span>{{ n.content }}</span>
+                        <small>{{ n.createdAt | date:'dd/MM HH:mm' }}</small>
+                        <button class="btn-x" (click)="removeNote(app.id, n.id)">×</button>
+                      </li>
+                    }
+                  </ul>
+                } @else {
+                  <p class="muted">Aucune note pour ce candidat.</p>
+                }
+              </div>
+            </div>
+          }
+        </article>
+      }
+    </div>
+  } @else {
+    <div class="state empty">
+      <i class="bi bi-inbox"></i>
+      <p>Aucune candidature reçue pour cette offre.</p>
+    </div>
+  }
+</div>

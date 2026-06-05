@@ -1,0 +1,73 @@
+<div class="app-shell" [class.embedded-mode]="embedded()">
+
+  @if (!embedded()) {
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a routerLink="/jobs" class="brand">
+          <img src="logo.png" alt="Esprit Connect" class="brand-logo" />
+        </a>
+        <div class="topbar-actions">
+          @if (auth.user(); as u) {
+            <span class="user-chip">
+              <i class="bi bi-person-circle"></i>
+              <span>{{ u.displayName }} <span class="user-role">({{ u.role }})</span></span>
+            </span>
+            <button class="logout-btn" (click)="logout()" title="Se déconnecter">
+              <i class="bi bi-box-arrow-right"></i>
+            </button>
+          }
+        </div>
+      </div>
+    </header>
+  }
+
+  <div class="app-body" [class.no-sidebar]="embedded()">
+
+    @if (!embedded()) {
+      <aside class="sidebar">
+        <nav>
+          <button class="nav-item nav-root" (click)="toggleRoot()" type="button">
+            <i class="bi bi-briefcase-fill"></i>
+            <span class="nav-label">Jobs</span>
+            <i class="bi caret" [class.bi-chevron-down]="rootOpen()" [class.bi-chevron-right]="!rootOpen()"></i>
+          </button>
+
+          @if (rootOpen()) {
+            <div class="nav-children level-1">
+              @for (group of visibleGroups(); track group.label) {
+                <button class="nav-item nav-group" (click)="toggleGroup(group.label)" type="button">
+                  <i class="bi bi-{{ group.icon }}"></i>
+                  <span class="nav-label">{{ group.label }}</span>
+                  <i class="bi caret"
+                     [class.bi-chevron-down]="isGroupOpen(group.label)"
+                     [class.bi-chevron-right]="!isGroupOpen(group.label)"></i>
+                </button>
+                @if (isGroupOpen(group.label)) {
+                  <div class="nav-children level-2">
+                    @for (leaf of group.children; track leaf.label) {
+                      <a [routerLink]="leaf.route"
+                         routerLinkActive="active"
+                         [routerLinkActiveOptions]="{ exact: leaf.route === '/jobs' }"
+                         class="nav-item nav-leaf">
+                        <i class="bi bi-{{ leaf.icon }}"></i>
+                        <span class="nav-label">{{ leaf.label }}</span>
+                      </a>
+                    }
+                  </div>
+                }
+              }
+            </div>
+          }
+        </nav>
+      </aside>
+    }
+
+    <main class="content">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+
+  <!-- Chatbot flottant (visible aussi en mode embedded) -->
+  <app-chat-widget />
+
+</div>

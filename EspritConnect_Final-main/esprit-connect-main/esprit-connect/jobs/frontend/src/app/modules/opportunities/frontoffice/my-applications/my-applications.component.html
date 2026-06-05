@@ -1,0 +1,118 @@
+<div class="page">
+  <h1>Mes candidatures</h1>
+
+  @if (loading()) {
+    <div class="state">Chargement...</div>
+  } @else if (error()) {
+    <div class="state error">{{ error() }}</div>
+  } @else if (page() && page()!.totalElements > 0) {
+    <div class="list">
+      @for (app of page()!.content; track app.id) {
+        <article class="app-card">
+          <div class="card-header">
+            <div class="info">
+              <a [routerLink]="['/jobs', app.opportunityId]" class="title">{{ app.opportunityTitle }}</a>
+              <div class="meta">
+                <span>Soumis le {{ app.submittedAt | date:'dd/MM/yyyy' }} à {{ app.submittedAt | date:'HH:mm' }}</span>
+                @if (app.coverLetter) {
+                  <span class="dot">·</span><span>{{ app.coverLetter.length }} chars de motivation</span>
+                }
+              </div>
+            </div>
+
+            <div class="actions">
+              <a [href]="cvHref(app.cvUrl)" target="_blank" class="cv-link">
+                <i class="bi bi-file-pdf"></i> Mon CV
+              </a>
+              <span class="status-badge" [class]="statusClass(app.status)">
+                {{ app.status }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Timeline S-M4 -->
+          <div class="timeline">
+            <div class="step" [class.done]="true" [class.current]="app.status === 'PENDING'">
+              <div class="dot"><i class="bi bi-check"></i></div>
+              <div class="step-info">
+                <strong>PENDING</strong>
+                <span class="step-date">{{ app.submittedAt | date:'dd/MM HH:mm' }}</span>
+              </div>
+            </div>
+
+            <div class="connector"
+                 [class.done]="app.status === 'REVIEWING' || app.status === 'ACCEPTED' || app.status === 'REJECTED'">
+            </div>
+
+            <div class="step"
+                 [class.done]="app.status === 'REVIEWING' || app.status === 'ACCEPTED'"
+                 [class.current]="app.status === 'REVIEWING'"
+                 [class.rejected]="app.status === 'REJECTED'">
+              <div class="dot">
+                @if (app.status === 'REVIEWING' || app.status === 'ACCEPTED') {
+                  <i class="bi bi-check"></i>
+                } @else if (app.status === 'REJECTED') {
+                  <i class="bi bi-x"></i>
+                } @else {
+                  <i class="bi bi-hourglass"></i>
+                }
+              </div>
+              <div class="step-info">
+                <strong>{{ app.status === 'REJECTED' ? 'REJECTED' : 'REVIEWING' }}</strong>
+                @if (app.status === 'REVIEWING' || app.status === 'REJECTED' || app.status === 'ACCEPTED') {
+                  <span class="step-date">{{ app.updatedAt | date:'dd/MM HH:mm' }}</span>
+                } @else {
+                  <span class="step-pending">En attente</span>
+                }
+              </div>
+            </div>
+
+            <div class="connector"
+                 [class.done]="app.status === 'ACCEPTED'"
+                 [class.broken]="app.status === 'REJECTED'">
+            </div>
+
+            <div class="step"
+                 [class.done]="app.status === 'ACCEPTED'"
+                 [class.current]="app.status === 'ACCEPTED'"
+                 [class.rejected]="app.status === 'REJECTED'">
+              <div class="dot">
+                @if (app.status === 'ACCEPTED') {
+                  <i class="bi bi-trophy-fill"></i>
+                } @else if (app.status === 'REJECTED') {
+                  <i class="bi bi-dash"></i>
+                } @else {
+                  <i class="bi bi-flag"></i>
+                }
+              </div>
+              <div class="step-info">
+                <strong>ACCEPTED</strong>
+                @if (app.status === 'ACCEPTED') {
+                  <span class="step-date">{{ app.updatedAt | date:'dd/MM HH:mm' }}</span>
+                } @else if (app.status === 'REJECTED') {
+                  <span class="step-pending">—</span>
+                } @else {
+                  <span class="step-pending">À venir</span>
+                }
+              </div>
+            </div>
+          </div>
+
+          <!-- Temps écoulé -->
+          <div class="elapsed">
+            <i class="bi bi-clock-history"></i>
+            <span>
+              Dernière mise à jour {{ elapsedSince(app.updatedAt) }}
+            </span>
+          </div>
+        </article>
+      }
+    </div>
+  } @else {
+    <div class="state empty">
+      <i class="bi bi-inbox"></i>
+      <p>Tu n'as encore postulé à aucune offre.</p>
+      <a routerLink="/jobs">→ Voir les offres disponibles</a>
+    </div>
+  }
+</div>

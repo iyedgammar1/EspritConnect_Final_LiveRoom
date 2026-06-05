@@ -1,0 +1,77 @@
+<div class="portal">
+
+  <!-- ═══════════════════════════ SIDEBAR ═══════════════════════════ -->
+  <aside class="sidebar">
+
+    <!-- Logo -->
+    <div class="sidebar-brand">
+      <div class="brand-logo">
+        <span class="brand-espr">espr</span><span class="brand-it">it</span>
+      </div>
+      <span class="brand-sub">connect</span>
+    </div>
+
+    <!-- Navigation modules -->
+    <nav class="sidebar-nav">
+      @for (mod of modules; track mod.id) {
+        <button
+          class="nav-item"
+          [class.active]="activeId() === mod.id"
+          (click)="navigate(mod.id)"
+          [title]="mod.label"
+        >
+          <!-- Material-style SVG icons -->
+          <span class="nav-icon">
+            @switch (mod.icon) {
+              @case ('social') {
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+              }
+              @case ('chat') {
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/></svg>
+              }
+              @case ('book') {
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/></svg>
+              }
+              @case ('event') {
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17 12h-5v5h5v-5zM16 1v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-1V1h-2zm3 18H5V8h14v11z"/></svg>
+              }
+              @case ('work') {
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 6h-2.18c.07-.44.18-.88.18-1.36 0-2.57-2.1-4.64-4.68-4.64-1.29 0-2.52.5-3.41 1.39L8 3.29C6.86 4.43 6 5.86 6 7.45V8h2c0-.87.37-1.71 1.01-2.31l1.56-1.56c.37-.37.87-.59 1.43-.59C13.09 3.54 14 4.45 14 5.55c0 .57-.21 1.09-.55 1.49L13 8h7v2H4v11h16V10h-2l2-4zM6 20v-8h12v8H6z"/></svg>
+              }
+            }
+          </span>
+          <span class="nav-label">{{ mod.label }}</span>
+        </button>
+      }
+    </nav>
+
+    <!-- User + Logout -->
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div class="user-avatar">{{ initials }}</div>
+        <div class="user-info">
+          <div class="user-name">{{ displayName }}</div>
+          <div class="user-role">{{ roleLabel }}</div>
+        </div>
+      </div>
+      <button class="logout-btn" (click)="logout()">
+        <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
+          <path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/>
+        </svg>
+        Déconnexion
+      </button>
+    </div>
+
+  </aside>
+
+  <!-- ═══════════════════════════ MAIN IFRAME ═══════════════════════════ -->
+  <main class="portal-main">
+    <iframe
+      [src]="iframeUrl()"
+      class="module-frame"
+      title="Module EspritConnect"
+      allow="camera; microphone; fullscreen"
+    ></iframe>
+  </main>
+
+</div>
